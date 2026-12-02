@@ -13,7 +13,7 @@ Nothing here is production configuration — it is a dev sandbox that starts fro
 | `db/shop-seed.sql` | Schema plus seeded data: 3 categories, 6 products with variants and stock, shop settings, homepage sections, the owner account |
 | `tools/fetch-toolchains.sh` | Downloads the PHP and MariaDB builds the start scripts need |
 | `tools/start-db.sh`, `tools/start-web.sh` | Start MariaDB on 3307 and the PHP dev server on 3001 |
-| `tools/seed.php`, `tools/seed-images/` | Idempotent sample-content seeder and the photos it uploads |
+| `tools/seed.php` | Idempotent sample-content seeder (it creates no photos; add them in the admin) |
 | `tools/router.php` | Router for `php -S`, so clean URLs reach the front controller |
 
 The toolchains themselves (`tools/php`, `tools/phpbulk/`, `tools/mariadb-*/`, about 1.5 GB) and the

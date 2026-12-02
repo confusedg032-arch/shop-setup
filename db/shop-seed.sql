@@ -230,7 +230,7 @@ CREATE TABLE `home_sections` (
   `updated_at` datetime NOT NULL,
   PRIMARY KEY (`id`),
   KEY `idx_home_sections_order` (`sort_order`,`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -605,13 +605,7 @@ CREATE TABLE `product_images` (
 --
 
 /*!40000 ALTER TABLE `product_images` DISABLE KEYS */;
-INSERT INTO `product_images` VALUES
-(1,1,'products/2026/12/d28c0aad80206caa1555b4b8988ff5f3-1600.webp','products/2026/12/d28c0aad80206caa1555b4b8988ff5f3-800.webp','products/2026/12/d28c0aad80206caa1555b4b8988ff5f3-400.webp',1024,1024,'Folded white cotton t-shirt',1,1,'2026-12-02 11:12:04','2026-12-02 11:12:04'),
-(2,2,'products/2026/12/9282bc5fe013d4dc31020b5ec6ad59dc-1600.webp','products/2026/12/9282bc5fe013d4dc31020b5ec6ad59dc-800.webp','products/2026/12/9282bc5fe013d4dc31020b5ec6ad59dc-400.webp',1024,1024,'Indigo denim jacket',1,1,'2026-12-02 11:12:04','2026-12-02 11:12:04'),
-(3,3,'products/2026/12/45f2f67fca8b0cb104ce0d1ba726f2a6-1600.webp','products/2026/12/45f2f67fca8b0cb104ce0d1ba726f2a6-800.webp','products/2026/12/45f2f67fca8b0cb104ce0d1ba726f2a6-400.webp',1024,1024,'Natural canvas tote bag',1,1,'2026-12-02 11:12:04','2026-12-02 11:12:04'),
-(4,4,'products/2026/12/cb7f400cb2d79b62e3eb13fc39105b7f-1600.webp','products/2026/12/cb7f400cb2d79b62e3eb13fc39105b7f-800.webp','products/2026/12/cb7f400cb2d79b62e3eb13fc39105b7f-400.webp',1024,1024,'Sand-coloured ceramic mug',1,1,'2026-12-02 11:12:04','2026-12-02 11:12:04'),
-(5,5,'products/2026/12/fafb7244bc538b093c1ec8716612e50e-1600.webp','products/2026/12/fafb7244bc538b093c1ec8716612e50e-800.webp','products/2026/12/fafb7244bc538b093c1ec8716612e50e-400.webp',1024,1024,'Oatmeal linen cushion cover',1,1,'2026-12-02 11:12:05','2026-12-02 11:12:05'),
-(6,6,'products/2026/12/b59b7867b7d40452b6bc0237a057bfeb-1600.webp','products/2026/12/b59b7867b7d40452b6bc0237a057bfeb-800.webp','products/2026/12/b59b7867b7d40452b6bc0237a057bfeb-400.webp',1024,1024,'Tan leather card wallet',1,1,'2026-12-02 11:12:05','2026-12-02 11:12:05');
+-- No sample photos: the owner uploads product photos from the admin panel.
 /*!40000 ALTER TABLE `product_images` ENABLE KEYS */;
 
 --

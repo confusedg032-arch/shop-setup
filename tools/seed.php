@@ -11,7 +11,6 @@ declare(strict_types=1);
 require __DIR__ . '/../universal-ecommerce/private/app/bootstrap.php';
 
 use App\Catalog\Categories;
-use App\Catalog\ProductImages;
 use App\Catalog\Products;
 use App\Catalog\Slug;
 use App\Catalog\Variants;
@@ -62,7 +61,6 @@ foreach ($categoryTree as $row) {
 // ---------------------------------------------------------------- products
 $products = new Products($pdo);
 $variants = new Variants($pdo);
-$images = ProductImages::make();
 
 $seedProducts = [
     [
@@ -74,8 +72,6 @@ $seedProducts = [
         'short_description' => 'Heavyweight combed cotton, soft from the first wash.',
         'description' => "A relaxed everyday tee in 220 gsm combed cotton. Pre-shrunk, with a ribbed neck that keeps its shape. Cut a little longer in the body so it stays tucked in.",
         'is_featured' => true,
-        'photo' => 'tee.jpg',
-        'photo_alt' => 'Folded white cotton t-shirt',
         'options' => [
             ['name' => 'Size', 'values' => ['S', 'M', 'L']],
             ['name' => 'Colour', 'values' => ['White', 'Black']],
@@ -97,8 +93,6 @@ $seedProducts = [
         'short_description' => 'Mid-wash indigo denim with a soft, broken-in hand.',
         'description' => "A classic trucker jacket in 12 oz indigo denim. Two chest pockets, adjustable waist tabs and a slightly boxy fit that layers well over a tee.",
         'is_featured' => true,
-        'photo' => 'jacket.jpg',
-        'photo_alt' => 'Indigo denim jacket',
         'options' => [
             ['name' => 'Size', 'values' => ['M', 'L', 'XL']],
         ],
@@ -115,8 +109,6 @@ $seedProducts = [
         'sku' => 'BAG-TOTE',
         'short_description' => 'Sturdy 16 oz canvas with an inside pocket.',
         'description' => "A plain, hard-wearing tote in 16 oz natural canvas. Long handles sit comfortably on the shoulder, and a small inside pocket keeps keys and cards in place.",
-        'photo' => 'tote.jpg',
-        'photo_alt' => 'Natural canvas tote bag',
         'stock_quantity' => 40,
         'low_stock_threshold' => 8,
     ],
@@ -127,8 +119,6 @@ $seedProducts = [
         'sku' => 'MUG-CERAMIC',
         'short_description' => 'Stoneware mug with a matte glaze, 350 ml.',
         'description' => "A 350 ml stoneware mug with a soft matte glaze and a comfortable handle. Dishwasher and microwave safe.",
-        'photo' => 'mug.jpg',
-        'photo_alt' => 'Sand-coloured ceramic mug',
         'options' => [
             ['name' => 'Colour', 'values' => ['Sand', 'Charcoal']],
         ],
@@ -144,8 +134,6 @@ $seedProducts = [
         'sku' => 'CUS-LINEN',
         'short_description' => 'Stone-washed linen, 45 x 45 cm, cover only.',
         'description' => "A 45 x 45 cm cushion cover in stone-washed linen with a hidden zip. Gets softer with every wash. Insert not included.",
-        'photo' => 'cushion.jpg',
-        'photo_alt' => 'Oatmeal linen cushion cover',
         'stock_quantity' => 25,
     ],
     [
@@ -157,8 +145,6 @@ $seedProducts = [
         'short_description' => 'Full-grain leather, four card slots and a note pocket.',
         'description' => "A slim card wallet in full-grain vegetable-tanned leather. Four card slots, a centre note pocket and a shape that settles into your pocket after a week or two.",
         'is_featured' => true,
-        'photo' => 'wallet.jpg',
-        'photo_alt' => 'Tan leather card wallet',
         'stock_quantity' => 14,
         'low_stock_threshold' => 5,
     ],
@@ -197,10 +183,6 @@ foreach ($seedProducts as $p) {
         ], $adminId);
     }
 
-    $photo = __DIR__ . '/seed-images/' . $p['photo'];
-    if (is_file($photo)) {
-        $images->add($pid, $photo, $p['photo_alt']);
-    }
     say('product created: ' . $created['name'] . ' (/' . $created['slug'] . ')');
 }
 
