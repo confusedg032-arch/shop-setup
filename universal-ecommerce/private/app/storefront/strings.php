@@ -208,6 +208,17 @@ return [
     'service.returns' => 'Easy returns',
     'service.secure' => 'Safe payment',
 
+    'banner.prev' => 'Previous banner',
+    'banner.next' => 'Next banner',
+    'banner.pause' => 'Pause the banner',
+    'banner.play' => 'Play the banner',
+
+    'wish.save' => 'Save %s',
+    'wish.saved' => 'Saved: %s',
+
+    'float.call' => 'Call the shop',
+    'float.message' => 'Message the shop on WhatsApp',
+
     'footer.shop' => 'Shop',
     'footer.help' => 'Help',
     'footer.about' => 'About',

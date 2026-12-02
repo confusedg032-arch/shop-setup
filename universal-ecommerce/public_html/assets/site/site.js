@@ -355,6 +355,39 @@
     });
   });
 
+  /* ---------- Saved products: a heart per card, kept in this browser ----------
+     shortcut: the list lives in localStorage, move it to the account when a
+     saved list has to follow a customer between devices. */
+  var wishKey = 'shop:wishlist';
+  function readSaved() {
+    try {
+      var list = JSON.parse(window.localStorage.getItem(wishKey) || '[]');
+      return Array.isArray(list) ? list : [];
+    } catch (error) {
+      return [];
+    }
+  }
+  function writeSaved(list) {
+    try { window.localStorage.setItem(wishKey, JSON.stringify(list)); } catch (error) {}
+  }
+  document.querySelectorAll('[data-wish]').forEach(function (button) {
+    var id = button.getAttribute('data-wish');
+    function paint(on) {
+      button.setAttribute('aria-pressed', on ? 'true' : 'false');
+      button.setAttribute('aria-label', (on ? button.dataset.savedLabel : button.dataset.saveLabel) || '');
+    }
+    paint(readSaved().indexOf(id) !== -1);
+    button.addEventListener('click', function () {
+      var list = readSaved();
+      var at = list.indexOf(id);
+      if (at === -1) list.push(id); else list.splice(at, 1);
+      writeSaved(list);
+      paint(at === -1);
+      button.classList.add('is-bumped');
+      window.setTimeout(function () { button.classList.remove('is-bumped'); }, 320);
+    });
+  });
+
   /* Forms: mark the submit busy so a slow order cannot be placed twice.
      The label comes from data-busy, when the template gives one. */
   document.addEventListener('submit', function (event) {

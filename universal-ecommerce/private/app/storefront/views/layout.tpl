@@ -30,6 +30,7 @@
 {{{ content }}}
 </main>
 {{{ footer }}}
+{{{ floats }}}
 <script src="{{ site_js }}" defer></script>
 </body>
 </html>
