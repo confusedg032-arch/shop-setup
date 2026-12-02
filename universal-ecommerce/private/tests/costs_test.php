@@ -13,6 +13,7 @@ use App\Catalog\Variants;
 use App\Http\ApiException;
 use App\Orders\DbCatalog;
 use App\Orders\DbStock;
+use App\Orders\OrderCosts;
 use App\Orders\OrderService;
 use App\Orders\OrderSettings;
 
@@ -44,7 +45,7 @@ function newDb(): PDO
         '0402_create_product_options.sql', '0403_create_product_option_values.sql', '0404_create_product_images.sql',
         '0405_create_product_variants.sql', '0406_create_variant_option_values.sql', '0407_create_stock_movements.sql',
         '0500_create_orders.sql', '0501_create_order_items.sql', '0502_create_order_events.sql',
-        '0503_create_order_flags.sql', '0504_add_orders_source_facts.sql', '1501_add_cost_fields.sql',
+        '0503_create_order_flags.sql', '0504_add_orders_source_facts.sql', '1501_add_cost_fields.sql', '1502_create_order_costs.sql',
     ]));
     return $pdo;
 }
@@ -154,6 +155,27 @@ $pdo->prepare('UPDATE products SET stock_quantity = 0 WHERE id = ?')->execute([$
 $r = order($pdo, [['product_id' => $pid, 'variant_id' => $vid, 'quantity' => 1]]);
 check('a variant order is placed', ($r['ok'] ?? false) === true, json_encode($r['problems'] ?? []));
 check("a variant's cost is the one kept on the order line", itemCost($pdo, (int) $r['order']['id']) === 19950, (string) itemCost($pdo, (int) $r['order']['id']));
+
+// ============================================================ 6. costs of a whole order
+echo "\n6. Extra costs of a whole order\n";
+$r = order($pdo, [['product_id' => seedProduct($pdo), 'quantity' => 1]]);
+$oid = (int) $r['order']['id'];
+$costs = new OrderCosts($pdo);
+$c = $costs->add($oid, ['kind' => 'packaging', 'amount' => '35.50', 'label' => 'Box and tape', 'note' => 'One parcel'], 3);
+check('an order keeps a packaging cost with who added it', $c['amount'] === '35.50' && $c['kind'] === 'packaging' && $c['created_by'] === 3, json_encode($c));
+$costs->add($oid, ['kind' => 'other', 'amount' => 10]);
+check('costs of a whole order add up', $costs->total($oid) === 4550, (string) $costs->total($oid));
+check('each cost is listed with its amount', count($costs->rows($oid)) === 2 && $costs->rows($oid)[1]['amount'] === '10.00');
+check('a cost kind outside the list is refused', fieldError(static fn() => $costs->add($oid, ['kind' => 'ads', 'amount' => 5]), 'kind'));
+check('a negative or missing amount is refused', fieldError(static fn() => $costs->add($oid, ['kind' => 'other', 'amount' => '-1']), 'amount')
+    && fieldError(static fn() => $costs->add($oid, ['kind' => 'other']), 'amount'));
+check('costs belong to their own order', $costs->total((int) order($pdo, [['product_id' => seedProduct($pdo), 'quantity' => 1]])['order']['id']) === 0);
+check('removing a cost of another order does nothing', $costs->remove((int) $r['order']['id'] + 999, $c['id']) === false && count($costs->rows($oid)) === 2);
+check('a cost can be removed', $costs->remove($oid, $c['id']) === true && count($costs->rows($oid)) === 1 && $costs->total($oid) === 1000);
+check('an order that does not exist is refused', (function () use ($costs): bool {
+    try { $costs->add(999999, ['kind' => 'other', 'amount' => 1]); } catch (ApiException $e) { return $e->status === 404; }
+    return false;
+})());
 
 echo "\n" . ($fails === 0 ? 'ALL PASSED' : "$fails FAILED") . "\n";
 exit($fails === 0 ? 0 : 1);
