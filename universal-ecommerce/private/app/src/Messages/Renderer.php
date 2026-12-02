@@ -34,7 +34,7 @@ final class Renderer
     }
 
     /** One line, single spaces, and no space left in front of a comma or full stop by a value that was empty. */
-    public static function oneLine(string $text): string
+    private static function oneLine(string $text): string
     {
         $s = trim((string) preg_replace('/\s+/u', ' ', $text));
         return trim((string) preg_replace('/\s+([,.;:!?])/u', '$1', $s));

@@ -81,8 +81,8 @@ $used = [];
 foreach (Templates::ALL as $t) {
     $used = array_merge($used, $t['placeholders']);
 }
-check('every placeholder a template uses is in the catalog', array_diff(array_unique($used), Placeholders::names()) === []);
-check('the catalog has no duplicate names', count(Placeholders::names()) === count(array_unique(Placeholders::names())));
+check('every placeholder a template uses is in the catalog', array_diff(array_unique($used), array_keys(Placeholders::ALL)) === []);
+check('the catalog has no duplicate names', count(Placeholders::ALL) === count(array_unique(array_keys(Placeholders::ALL))));
 check('each catalog entry has a label and a sample', count(array_filter(Placeholders::describe(), static fn(array $p): bool => $p['label'] !== '' && $p['sample'] !== '')) === count(Placeholders::ALL));
 check('every standard message passes its own check', (function (): bool {
     foreach (Templates::keys() as $key) {
@@ -167,7 +167,7 @@ $byKey = array_column($p['data']['templates'] ?? [], null, 'key');
 $sampleOk = true; $partsOk = true;
 foreach ($byKey as $t) {
     $sampleOk = $sampleOk && $t['sample'] !== '' && !str_contains($t['sample'], '{') && $t['placeholders'] !== [] && $t['characters'] === mb_strlen($t['sample']);
-    $partsOk = $partsOk && $t['sms_parts'] >= 1 && $t['missing'] === [] && $t['unknown'] === [];
+    $partsOk = $partsOk && $t['sms_parts'] >= 1;
 }
 check('every preview is filled in, has its placeholders and a real length', $sampleOk && $partsOk);
 check('the preview shows the standard text while nothing is saved', ($byKey['otp']['body'] ?? '') === Templates::ALL['otp']['default']);

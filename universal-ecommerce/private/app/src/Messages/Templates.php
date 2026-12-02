@@ -133,8 +133,6 @@ final class Templates
                 'sample' => $sample['text'],
                 'characters' => mb_strlen($sample['text']),
                 'sms_parts' => Renderer::parts($sample['text']),
-                'missing' => $sample['missing'],
-                'unknown' => $sample['unknown'],
             ];
         }
         return $out;

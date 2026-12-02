@@ -35,12 +35,6 @@ final class Placeholders
         return isset(self::ALL[$name]);
     }
 
-    /** @return string[] */
-    public static function names(): array
-    {
-        return array_keys(self::ALL);
-    }
-
     /** Every placeholder with its sample value, for a preview. @return array<string,string> */
     public static function samples(): array
     {
