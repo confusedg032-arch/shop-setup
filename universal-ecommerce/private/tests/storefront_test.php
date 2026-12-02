@@ -104,6 +104,13 @@ $pdo->exec("INSERT INTO product_variants (product_id, sku, price, sale_price, st
 $pdo->exec("INSERT INTO variant_option_values (variant_id, option_value_id, created_at, updated_at) VALUES (1, 1, '$now', '$now')");
 $pdo->exec("INSERT INTO variant_option_values (variant_id, option_value_id, created_at, updated_at) VALUES (2, 2, '$now', '$now')");
 
+// Seed two consecutive hero banners so the home renders the banner slider (arrows, dots, pause).
+$heroCfg1 = json_encode(['headline' => 'Everyday goods, made to last', 'subtitle' => 'Thoughtful clothing, bags and home pieces, made in small batches in Dhaka.', 'button_label' => 'Shop new arrivals', 'button_link' => '/new', 'image_id' => null]);
+$heroCfg2 = json_encode(['headline' => 'New season, new silhouettes', 'subtitle' => 'Fresh cuts and small-batch fabrics for the months ahead.', 'button_label' => 'See what is new', 'button_link' => '/new', 'image_id' => null]);
+$hs = $pdo->prepare('INSERT INTO home_sections (id, type, config, sort_order, is_visible, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)');
+$hs->execute([1, 'hero', $heroCfg1, 1, 1, $now, $now]);
+$hs->execute([2, 'hero', $heroCfg2, 2, 1, $now, $now]);
+
 // ---- 2. look ----------------------------------------------------------------------------------------------------
 section('2. Look resolver');
 $defaults = Look::defaults();
@@ -276,7 +283,8 @@ check('an empty cart cannot place another order', !$again['ok']);
 section('7. Pages render');
 $shop = Shop::make();
 $home = $shop->home();
-check('the empty shop renders its own page', str_contains($home, 'The shop is getting ready') && str_contains($home, '<html'));
+check('the home renders the banner slider', substr_count($home, 'class="hero-slide"') === 2, (string) substr_count($home, 'class="hero-slide"'));
+check('the slider has arrows, dots and a pause button', str_contains($home, 'data-hero-prev') && str_contains($home, 'data-hero-dots') && str_contains($home, 'data-hero-pause'));
 check('the layout prints the fifteen axes', substr_count($home, 'data-') >= 15);
 check('the theme link comes first', strpos($home, '/assets/theme.css') < strpos($home, 'site/site.css'));
 $listing = $shop->listing(['mode' => 'all']);

@@ -282,11 +282,12 @@ CREATE TABLE `home_sections` (
 /*!40000 ALTER TABLE `home_sections` DISABLE KEYS */;
 INSERT INTO `home_sections` VALUES
 (1,'hero','{\"headline\":\"Everyday goods, made to last\",\"subtitle\":\"Thoughtful clothing, bags and home pieces, made in small batches in Dhaka.\",\"button_label\":\"Shop new arrivals\",\"button_link\":\"/new\",\"image_id\":null}',1,1,'2026-12-02 11:12:20','2026-12-02 11:12:20'),
-(2,'featured_products','{\"title\":\"Featured this week\",\"source\":\"featured\",\"category_id\":null,\"count\":8}',2,1,'2026-12-02 11:12:20','2026-12-02 11:12:20'),
-(3,'category_grid','{\"title\":\"Browse the shop\",\"category_ids\":[1,2,3]}',3,1,'2026-12-02 11:12:20','2026-12-02 11:12:20'),
-(4,'promo_banner','{\"text\":\"Free delivery on orders over ৳2,000\",\"link\":\"/shop\",\"image_id\":null}',4,1,'2026-12-02 11:12:20','2026-12-02 11:12:20'),
-(5,'trust_row','{\"items\":[{\"icon\":\"truck\",\"text\":\"Delivery in 2-4 days\"},{\"icon\":\"wallet\",\"text\":\"Cash on delivery\"},{\"icon\":\"refresh\",\"text\":\"7-day easy returns\"},{\"icon\":\"shield\",\"text\":\"Secure checkout\"}]}',5,1,'2026-12-02 11:12:20','2026-12-02 11:12:20'),
-(6,'text_block','{\"title\":\"A small studio, a simple promise\",\"body\":\"We make a short list of things and try to make them properly: natural fabrics, honest hardware, and finishes that survive daily use.\\n\\nIf something is not right, write to us and we will sort it out.\"}',6,1,'2026-12-02 11:12:20','2026-12-02 11:12:20');
+(2,'hero','{\"headline\":\"New season, new silhouettes\",\"subtitle\":\"Fresh cuts and small-batch fabrics for the months ahead.\",\"button_label\":\"See what is new\",\"button_link\":\"/new\",\"image_id\":null}',2,1,'2026-12-02 11:12:20','2026-12-02 11:12:20'),
+(3,'featured_products','{\"title\":\"Featured this week\",\"source\":\"featured\",\"category_id\":null,\"count\":8}',3,1,'2026-12-02 11:12:20','2026-12-02 11:12:20'),
+(4,'category_grid','{\"title\":\"Browse the shop\",\"category_ids\":[1,2,3]}',4,1,'2026-12-02 11:12:20','2026-12-02 11:12:20'),
+(5,'promo_banner','{\"text\":\"Free delivery on orders over ৳2,000\",\"link\":\"/shop\",\"image_id\":null}',5,1,'2026-12-02 11:12:20','2026-12-02 11:12:20'),
+(6,'trust_row','{\"items\":[{\"icon\":\"truck\",\"text\":\"Delivery in 2-4 days\"},{\"icon\":\"wallet\",\"text\":\"Cash on delivery\"},{\"icon\":\"refresh\",\"text\":\"7-day easy returns\"},{\"icon\":\"shield\",\"text\":\"Secure checkout\"}]}',6,1,'2026-12-02 11:12:20','2026-12-02 11:12:20'),
+(7,'text_block','{\"title\":\"A small studio, a simple promise\",\"body\":\"We make a short list of things and try to make them properly: natural fabrics, honest hardware, and finishes that survive daily use.\\n\\nIf something is not right, write to us and we will sort it out.\"}',7,1,'2026-12-02 11:12:20','2026-12-02 11:12:20');
 /*!40000 ALTER TABLE `home_sections` ENABLE KEYS */;
 
 --
