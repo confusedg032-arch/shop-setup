@@ -33,12 +33,16 @@ class OrderRepository
         $st->execute([$orderId, mb_substr($reason, 0, 255), $points, $now, $now]);
     }
 
-    /** Read all flags saved on an order. */
+    /** Read all flags saved on an order, in the same shape as the rest of the view. */
     public function flags(int $orderId): array
     {
         $st = $this->pdo->prepare('SELECT reason, points, created_at FROM order_flags WHERE order_id = ? ORDER BY id');
         $st->execute([$orderId]);
-        return $st->fetchAll();
+        return array_map(static fn(array $f): array => [
+            'reason' => (string) $f['reason'],
+            'points' => (int) $f['points'],
+            'created_at' => self::iso($f['created_at']),
+        ], $st->fetchAll());
     }
 
     public function addEvent(int $orderId, string $type, ?string $from, ?string $to, ?string $note, ?int $adminId): void

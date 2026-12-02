@@ -75,17 +75,11 @@ final class OrderService
         }
 
         // Order guard pipeline (foundation F1): checks before saving anything.
-        // Each guard returns allow, flag (with reason and points) or block (with a customer-safe message).
-        $guardFlags = [];
-        $guardResults = OrderGuards::run($clean, $lines, $this->pdo);
-        foreach ($guardResults as $gr) {
-            if ($gr['action'] === 'block') {
-                return ['ok' => false, 'problems' => [['field' => null, 'line' => null, 'message' => $gr['message'] ?? 'This order could not be placed.']]];
-            }
-            if ($gr['action'] === 'flag') {
-                $guardFlags[] = ['reason' => $gr['reason'] ?? 'flagged', 'points' => (int) ($gr['points'] ?? 0)];
-            }
+        $guards = OrderGuards::run($clean, $lines, $this->pdo);
+        if ($guards['block'] !== null) {
+            return ['ok' => false, 'problems' => [['field' => null, 'line' => null, 'message' => $guards['block']]]];
         }
+        $guardFlags = $guards['flags'];
 
         // Discount (hook), then delivery (settings).
         $discount = 0;

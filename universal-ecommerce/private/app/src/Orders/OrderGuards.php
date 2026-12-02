@@ -8,47 +8,46 @@ use PDO;
 /**
  * Order guard pipeline (foundation task F1).
  *
- * A list of checks OrderService runs before it saves anything.
- * Each guard returns one of:
- *   ['action' => 'allow']                          — let the order through
- *   ['action' => 'flag', 'reason' => '...', 'points' => N]  — flag the order (saved to order_flags)
- *   ['action' => 'block', 'message' => '...']       — refuse the order (customer-safe message)
+ * Checks OrderService runs before it saves anything. A guard gets the cleaned input, the
+ * catalog-loaded lines and the PDO connection, and returns null (nothing to say) or one of:
+ *   ['action' => 'flag', 'reason' => '...', 'points' => N]  — saved to order_flags with the order
+ *   ['action' => 'block', 'message' => '...']               — refuse the order (customer-safe message)
  *
- * Guards are registered with OrderGuards::register(fn (array $clean, array $lines, PDO $pdo): array => [...]).
- * Run with OrderGuards::run($clean, $lines, $pdo) which returns all guard results.
+ * Guards are named, so a feature booted twice replaces its own guard instead of running it twice.
  */
 final class OrderGuards
 {
-    /** @var \Closure[] */
+    /** @var array<string, \Closure> */
     private static array $guards = [];
 
-    /**
-     * Register a guard check. The guard closure receives the cleaned input, the catalog-loaded lines,
-     * and the PDO connection, and returns an array with one of:
-     *   ['action' => 'allow']
-     *   ['action' => 'flag', 'reason' => '...', 'points' => N]
-     *   ['action' => 'block', 'message' => '...']
-     */
-    public static function register(\Closure $guard): void
+    public static function register(string $name, \Closure $guard): void
     {
-        self::$guards[] = $guard;
+        self::$guards[$name] = $guard;
     }
 
     /**
-     * Run all registered guard checks.
+     * Run every guard. The first block stops the pipeline; flags gathered before it are dropped
+     * along with the order they would have described.
      *
-     * @return array<int, array{action:string, reason?:string, points?:int, message?:string}>
+     * @return array{block: ?string, flags: list<array{reason: string, points: int}>}
      */
     public static function run(array $clean, array $lines, PDO $pdo): array
     {
-        $results = [];
+        $flags = [];
         foreach (self::$guards as $guard) {
             $r = $guard($clean, $lines, $pdo);
-            if (is_array($r) && isset($r['action']) && in_array($r['action'], ['allow', 'flag', 'block'], true)) {
-                $results[] = $r;
+            $action = is_array($r) ? ($r['action'] ?? null) : null;
+            if ($action === 'block') {
+                return ['block' => (string) ($r['message'] ?? 'This order could not be placed.'), 'flags' => []];
+            }
+            if ($action === 'flag') {
+                $flags[] = [
+                    'reason' => mb_substr((string) ($r['reason'] ?? 'flagged'), 0, 255),
+                    'points' => (int) ($r['points'] ?? 0),
+                ];
             }
         }
-        return $results;
+        return ['block' => null, 'flags' => $flags];
     }
 
     /** For tests. */

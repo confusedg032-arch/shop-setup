@@ -477,7 +477,7 @@ $bytes = 0; $peak0 = memory_get_peak_usage();
 check('streaming does not hold the whole file in memory', memory_get_peak_usage() - $peak0 < max(2_000_000, $bytes), 'extra ' . (memory_get_peak_usage() - $peak0) . ' of ' . $bytes);
 
 // guard pipeline (foundation F1)
-echo "\n10b. Order guards (allow / flag / block)\n";
+echo "\n10b. Order guards (flag / block)\n";
 $guardProduct = seedProduct($pdo, ['name' => 'Guard Item', 'price' => '100.00', 'stock' => 20]);
 $gsvc = svc($pdo);
 OrderGuards::reset();
@@ -485,14 +485,16 @@ $r = $gsvc->create(input([['product_id' => $guardProduct, 'quantity' => 1]], ['i
 check('guards: no guards registered, the order is saved with no flags', $r['ok'] === true && ($r['order']['guard_flags'] ?? null) === [], problemText($r));
 
 OrderGuards::reset();
-OrderGuards::register(fn (array $clean, array $lines, PDO $pdo) => ['action' => 'flag', 'reason' => 'high risk phone', 'points' => 7]);
+$phoneGuard = fn (array $clean, array $lines, PDO $pdo) => ['action' => 'flag', 'reason' => 'high risk phone', 'points' => 7];
+OrderGuards::register('high-risk-phone', $phoneGuard);
+OrderGuards::register('high-risk-phone', $phoneGuard); // same name again replaces, it does not double up
 $r = $gsvc->create(input([['product_id' => $guardProduct, 'quantity' => 1]], ['idempotency_key' => 'guard-flag']));
 $flags = $r['order']['guard_flags'] ?? [];
 check('guards: a flag is saved with the order (reason and points)', $r['ok'] === true && count($flags) === 1
-    && $flags[0]['reason'] === 'high risk phone' && (int) $flags[0]['points'] === 7, problemText($r) . ' ' . json_encode($flags));
+    && $flags[0]['reason'] === 'high risk phone' && $flags[0]['points'] === 7, problemText($r) . ' ' . json_encode($flags));
 
 OrderGuards::reset();
-OrderGuards::register(fn (array $clean, array $lines, PDO $pdo) => ['action' => 'block', 'message' => 'We could not accept this order.']);
+OrderGuards::register('blocker', fn (array $clean, array $lines, PDO $pdo) => ['action' => 'block', 'message' => 'We could not accept this order.']);
 $ordersBefore = count_($pdo, 'orders');
 $r = $gsvc->create(input([['product_id' => $guardProduct, 'quantity' => 1]], ['idempotency_key' => 'guard-block']));
 check('guards: a block refuses the order with a customer-safe message', $r['ok'] === false && str_contains(problemText($r), 'We could not accept this order.'), problemText($r));
