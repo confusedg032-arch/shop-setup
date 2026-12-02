@@ -95,7 +95,6 @@ check('no cost anywhere stays unknown, not zero', Costs::of(['cost_price' => nul
 check('the product cost applies on its own', Costs::of(['cost_price' => '250.00']) === 25000);
 check('a variant cost wins over the product cost', Costs::of(['cost_price' => '250.00'], ['cost_price' => '199.50']) === 19950);
 check('a variant without a cost falls back to the product cost', Costs::of(['cost_price' => '250.00'], ['cost_price' => null]) === 25000);
-check('a simple product with no variant reads the product cost', Costs::of(['cost_price' => '12.30'], null) === 1230);
 
 // ============================================================ 3. product cost
 echo "\n3. Product cost\n";

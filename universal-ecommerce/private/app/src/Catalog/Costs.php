@@ -7,7 +7,7 @@ namespace App\Catalog;
  * What one unit costs the shop (foundation F5).
  *
  * The one place the rule lives: a variant's own cost wins, otherwise the product's, and no cost at all is null
- * rather than zero. Profit reports and the order snapshot both read it here.
+ * rather than zero. The order snapshot reads it here; profit reports will too.
  */
 final class Costs
 {
