@@ -11,7 +11,7 @@ require __DIR__ . '/support/MysqlToSqlite.php';
 
 use App\Core\App;
 use App\Core\Logger;
-use App\Orders\{CsvExport, DbCatalog, DbStock, Hooks, Money, OrderActions, OrderException, OrderGuards, OrderRepository, OrderService, OrderSettings, Phone, StatusFlow};
+use App\Orders\{CsvExport, DbCatalog, DbStock, Hooks, Money, OrderActions, OrderException, OrderGuards, OrderRepository, OrderService, OrderSettings, OrderSource, Phone, StatusFlow};
 
 date_default_timezone_set('UTC');
 Logger::configure(sys_get_temp_dir() . '/orders-test-logs-' . bin2hex(random_bytes(3)));
@@ -35,7 +35,7 @@ function newDb(string $dsn = 'sqlite::memory:'): PDO
     $pdo->exec('PRAGMA foreign_keys = ON');
     $pdo->exec('PRAGMA busy_timeout = 10000');
     $mig = dirname(__DIR__) . '/migrations/';
-    MysqlToSqlite::apply($pdo, [$mig . '0200_create_admin_users.sql', $mig . '0400_create_categories.sql', $mig . '0401_create_products.sql', $mig . '0402_create_product_options.sql', $mig . '0403_create_product_option_values.sql', $mig . '0404_create_product_images.sql', $mig . '0405_create_product_variants.sql', $mig . '0406_create_variant_option_values.sql', $mig . '0407_create_stock_movements.sql', $mig . '0500_create_orders.sql', $mig . '0501_create_order_items.sql', $mig . '0502_create_order_events.sql', $mig . '0503_create_order_flags.sql']);
+    MysqlToSqlite::apply($pdo, [$mig . '0200_create_admin_users.sql', $mig . '0400_create_categories.sql', $mig . '0401_create_products.sql', $mig . '0402_create_product_options.sql', $mig . '0403_create_product_option_values.sql', $mig . '0404_create_product_images.sql', $mig . '0405_create_product_variants.sql', $mig . '0406_create_variant_option_values.sql', $mig . '0407_create_stock_movements.sql', $mig . '0500_create_orders.sql', $mig . '0501_create_order_items.sql', $mig . '0502_create_order_events.sql', $mig . '0503_create_order_flags.sql', $mig . '0504_add_orders_source_facts.sql']);
     return $pdo;
 }
 function seedProduct(PDO $pdo, array $o = []): int
@@ -91,9 +91,13 @@ function problemText(array $r): string
 echo "\n1. Migrations (real files, translated to SQLite)\n";
 $migDir = dirname(__DIR__) . '/migrations';
 $files = array_map('basename', glob($migDir . '/05*.sql'));
-check('four files in range 0500-0599', $files === ['0500_create_orders.sql', '0501_create_order_items.sql', '0502_create_order_events.sql', '0503_create_order_flags.sql']);
+check('five files in range 0500-0599', $files === ['0500_create_orders.sql', '0501_create_order_items.sql', '0502_create_order_events.sql', '0503_create_order_flags.sql', '0504_add_orders_source_facts.sql']);
 foreach ($files as $f) {
     $sql = (string) file_get_contents("$migDir/$f");
+    if (str_contains($sql, 'ALTER TABLE')) {
+        check("$f: one ALTER TABLE, seven plain columns", substr_count($sql, 'ALTER TABLE') === 1 && substr_count($sql, 'ADD COLUMN') === 7);
+        continue;
+    }
     check("$f: one table, IF NOT EXISTS, InnoDB utf8mb4, id + created_at + updated_at", substr_count($sql, 'CREATE TABLE') === 1 && str_contains($sql, 'IF NOT EXISTS')
         && str_contains($sql, 'InnoDB') && str_contains($sql, 'utf8mb4') && str_contains($sql, 'id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT')
         && str_contains($sql, 'created_at DATETIME NOT NULL') && str_contains($sql, 'updated_at DATETIME NOT NULL'));
@@ -103,10 +107,13 @@ $pdo = newDb();
 foreach (['orders' => '0500_create_orders', 'order_items' => '0501_create_order_items', 'order_events' => '0502_create_order_events'] as $t => $f) {
     $want = MysqlToSqlite::columnsOf((string) file_get_contents("$migDir/$f.sql"));
     $got = array_column($pdo->query("PRAGMA table_info($t)")->fetchAll(), 'name');
-    check("table $t has exactly the columns the migration declares", $want === $got, json_encode(array_diff($want, $got)));
+    check("table $t starts with the columns its migration declares", array_slice($got, 0, count($want)) === $want, json_encode(array_diff($want, $got)));
 }
+$sourceCols = ['source_channel', 'utm_source', 'utm_medium', 'utm_campaign', 'referrer', 'user_agent', 'ip_hash'];
+$orderCols = array_column($pdo->query('PRAGMA table_info(orders)')->fetchAll(), 'name');
+check('0504 added the source and device columns to orders', array_values(array_intersect($orderCols, $sourceCols)) === $sourceCols, json_encode(array_diff($sourceCols, $orderCols)));
 $before = $pdo->query("SELECT group_concat(sql) FROM sqlite_master")->fetchColumn();
-MysqlToSqlite::apply($pdo, [$migDir . '/0500_create_orders.sql', $migDir . '/0501_create_order_items.sql', $migDir . '/0502_create_order_events.sql', $migDir . '/0503_create_order_flags.sql']);
+MysqlToSqlite::apply($pdo, [$migDir . '/0500_create_orders.sql', $migDir . '/0501_create_order_items.sql', $migDir . '/0502_create_order_events.sql', $migDir . '/0503_create_order_flags.sql', $migDir . '/0504_add_orders_source_facts.sql']);
 check('applying them a second time changes nothing', $before === $pdo->query("SELECT group_concat(sql) FROM sqlite_master")->fetchColumn());
 
 // ============================================================ 2. order service
@@ -500,6 +507,44 @@ $r = $gsvc->create(input([['product_id' => $guardProduct, 'quantity' => 1]], ['i
 check('guards: a block refuses the order with a customer-safe message', $r['ok'] === false && str_contains(problemText($r), 'We could not accept this order.'), problemText($r));
 check('guards: a blocked order is not saved', count_($pdo, 'orders') === $ordersBefore);
 OrderGuards::reset();
+
+// source and device facts (foundation F2)
+echo "\n10c. Order source and device facts\n";
+$sourceProduct = seedProduct($pdo, ['name' => 'Source Item', 'price' => '100.00', 'stock' => 20]);
+$srcSvc = svc($pdo);
+$r = $srcSvc->create(input([['product_id' => $sourceProduct, 'quantity' => 1]], ['idempotency_key' => 'source-default']));
+$o = $r['order'] ?? [];
+check('source: an order with no tracking facts is a plain storefront order', $r['ok'] === true
+    && $o['source']['channel'] === 'storefront' && $o['source']['utm_source'] === null && $o['source']['referrer'] === null
+    && $o['user_agent'] === null && $o['device'] === 'unknown' && $o['ip_hash'] === null, problemText($r) . ' ' . json_encode($o['source'] ?? null));
+
+$iphone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
+$r = $srcSvc->create(input([['product_id' => $sourceProduct, 'quantity' => 1]], [
+    'idempotency_key' => 'source-landing', 'ip' => '203.0.113.9', 'user_agent' => $iphone,
+    'source' => ['channel' => 'landing', 'utm_source' => 'facebook', 'utm_medium' => 'cpc', 'utm_campaign' => 'eid-2026', 'referrer' => 'https://example.com/ads'],
+]));
+$o = $r['order'] ?? [];
+check('source: channel, campaign and referrer are saved with the order', $r['ok'] === true
+    && $o['source'] === ['channel' => 'landing', 'utm_source' => 'facebook', 'utm_medium' => 'cpc', 'utm_campaign' => 'eid-2026', 'referrer' => 'https://example.com/ads'], json_encode($o['source'] ?? null));
+check('source: the user agent is saved and read back as a phone', $o['user_agent'] === $iphone && $o['device'] === 'phone', (string) $o['device']);
+check('source: ip_hash is a 64-character HMAC, not the address', strlen((string) $o['ip_hash']) === 64
+    && preg_match('/^[a-f0-9]{64}$/', (string) $o['ip_hash']) === 1 && !str_contains((string) $o['ip_hash'], '203.0.113.9'));
+
+$r2 = $srcSvc->create(input([['product_id' => $sourceProduct, 'quantity' => 1]], ['idempotency_key' => 'source-same-ip', 'ip' => '203.0.113.9']));
+check('source: one address always hashes to the same value', ($r2['order']['ip_hash'] ?? 'x') === $o['ip_hash']);
+
+$r = $srcSvc->create(input([['product_id' => $sourceProduct, 'quantity' => 1]], [
+    'idempotency_key' => 'source-unknown',
+    'source' => ['channel' => 'affiliate', 'utm_source' => str_repeat('a', 150), 'referrer' => 'javascript:alert(1)'],
+]));
+$src = $r['order']['source'] ?? [];
+check('source: an unknown channel falls back to storefront and bad values are dropped', ($src['channel'] ?? null) === 'storefront'
+    && array_key_exists('referrer', $src) && $src['referrer'] === null && mb_strlen((string) ($src['utm_source'] ?? '')) === 100, json_encode($src));
+
+check('source: devices are read from the user agent, bots included', OrderSource::device('Mozilla/5.0 (Windows NT 10.0; Win64; x64)') === 'desktop'
+    && OrderSource::device('Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X)') === 'tablet'
+    && OrderSource::device('Googlebot/2.1 (+http://www.google.com/bot.html)') === 'bot'
+    && OrderSource::device('') === 'unknown');
 
 // hooks cannot be reached from outside; routes
 echo "\n11. Route protection (registry)\n";

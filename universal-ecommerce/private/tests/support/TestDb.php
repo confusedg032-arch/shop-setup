@@ -18,6 +18,18 @@ final class TestDb
             }
         }
         $sql = trim(implode("\n", $lines));
+        // Task F2: plain ALTER TABLE ... ADD COLUMN ... . SQLite adds one column at a time.
+        if (preg_match('/^ALTER TABLE\s+(\w+)\s+(.*)\z/is', $sql, $m) && stripos($m[2], 'ADD COLUMN') !== false) {
+            $out = '';
+            foreach (preg_split('/,\s*(?=ADD COLUMN\b)/i', trim($m[2])) as $clause) {
+                if (!preg_match('/^ADD COLUMN\s+(\w+)\s+(.+)$/is', trim($clause), $c)) {
+                    throw new RuntimeException('Cannot translate: ' . substr($clause, 0, 60));
+                }
+                $type = trim(str_ireplace(' UNSIGNED', '', $c[2]));
+                $out .= "ALTER TABLE {$m[1]} ADD COLUMN {$c[1]} {$type};\n";
+            }
+            return $out;
+        }
         if (!preg_match('/^CREATE TABLE (?:IF NOT EXISTS )?(\w+)\s*\((.*)\)\s*ENGINE=[^;]*;?\s*$/s', $sql, $m)) {
             throw new RuntimeException('Cannot translate: ' . substr($sql, 0, 60));
         }
@@ -66,7 +78,9 @@ final class TestDb
             // This translator only understands single CREATE TABLE files. Data-copy and ALTER migrations from later
             // tasks (for example task 06's backfill and foreign key) are covered by those tasks' own tests, and by the
             // real MySQL/MariaDB run.
-            if (!preg_match('/^(?:\s|--[^\n]*\n)*CREATE TABLE/i', $sql)) {
+            $createsTable = preg_match('/^(?:\s|--[^\n]*\n)*CREATE TABLE/i', $sql) === 1;
+            $addsColumns = stripos($sql, 'ALTER TABLE') !== false && stripos($sql, 'ADD COLUMN') !== false;
+            if (!$createsTable && !$addsColumns) {
                 continue;
             }
             file_put_contents($dir . '/' . basename($f), self::translate($sql));

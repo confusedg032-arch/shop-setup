@@ -35,7 +35,7 @@ function base(string $dsn = 'sqlite::memory:', bool $withCoupons = true): PDO
     $pdo = new PDO($dsn, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
     $pdo->exec('PRAGMA foreign_keys = ON');
     $pdo->exec('PRAGMA busy_timeout = 15000');
-    $files = ['0200_create_admin_users.sql', '0400_create_categories.sql', '0401_create_products.sql', '0402_create_product_options.sql', '0403_create_product_option_values.sql', '0404_create_product_images.sql', '0405_create_product_variants.sql', '0406_create_variant_option_values.sql', '0407_create_stock_movements.sql', '0500_create_orders.sql', '0501_create_order_items.sql', '0502_create_order_events.sql', '0503_create_order_flags.sql'];
+    $files = ['0200_create_admin_users.sql', '0400_create_categories.sql', '0401_create_products.sql', '0402_create_product_options.sql', '0403_create_product_option_values.sql', '0404_create_product_images.sql', '0405_create_product_variants.sql', '0406_create_variant_option_values.sql', '0407_create_stock_movements.sql', '0500_create_orders.sql', '0501_create_order_items.sql', '0502_create_order_events.sql', '0503_create_order_flags.sql', '0504_add_orders_source_facts.sql'];
     if ($withCoupons) {
         array_push($files, '0600_create_coupons.sql', '0601_create_coupon_redemptions.sql', '0602_create_customers.sql', '0603_backfill_customers_from_orders.sql', '0604_add_orders_customer_foreign_key.sql');
     }

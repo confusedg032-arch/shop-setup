@@ -29,6 +29,16 @@ final class MysqlToSqlite
             if (preg_match('/^ALTER TABLE \w+ ADD CONSTRAINT \w+ FOREIGN KEY/i', $stmt)) {
                 continue;
             }
+            // Task F2: plain ALTER TABLE ... ADD COLUMN ... (one or more, in one statement). SQLite adds one at a time.
+            if (preg_match('/^ALTER TABLE\s+(\w+)\s+(.*)\z/is', trim($stmt), $al) && stripos($al[2], 'ADD COLUMN') !== false) {
+                foreach (preg_split('/,\s*(?=ADD COLUMN\b)/i', trim($al[2])) as $clause) {
+                    if (!preg_match('/^ADD COLUMN\s+(\w+)\s+(.+)$/is', trim($clause), $col)) {
+                        throw new RuntimeException('Unsupported ALTER for the test translator: ' . substr($clause, 0, 60));
+                    }
+                    $out[] = "ALTER TABLE {$al[1]} ADD COLUMN {$col[1]} {$col[2]}";
+                }
+                continue;
+            }
             if (!preg_match('/^CREATE TABLE (?:IF NOT EXISTS\s+)?(\w+)\s*\((.*)\)\s*ENGINE=/s', $stmt, $m)) {
                 throw new RuntimeException('Unsupported statement for the test translator: ' . substr($stmt, 0, 60));
             }
@@ -65,6 +75,13 @@ final class MysqlToSqlite
     {
         foreach ($files as $f) {
             foreach (self::convert((string) file_get_contents($f)) as $sql) {
+                // SQLite has no ADD COLUMN IF NOT EXISTS, and the tests apply a migrated set twice on purpose.
+                if (preg_match('/^ALTER TABLE (\w+) ADD COLUMN (\w+)/i', $sql, $m)) {
+                    $have = array_column($pdo->query("PRAGMA table_info({$m[1]})")->fetchAll(), 'name');
+                    if (in_array($m[2], $have, true)) {
+                        continue;
+                    }
+                }
                 $pdo->exec($sql);
             }
         }

@@ -182,13 +182,17 @@ final class OrderService
     private function insertOrder(array $c, int $subtotal, int $discount, int $delivery, int $total, ?string $coupon, string $payStatus): int
     {
         $now = gmdate('Y-m-d H:i:s');
-        $st = $this->pdo->prepare('INSERT INTO orders (order_number, public_token, idempotency_key, customer_id, customer_name, phone, email, address_line, area, district, customer_note, subtotal, discount_total, delivery_charge, total, coupon_code, payment_method, payment_mode, payment_status, payment_reference, payment_sender, order_status, notification_status, ip_address, created_at, updated_at) VALUES (NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, \'new\', \'not_needed\', ?, ?, ?)');
+        $s = $c['source'];
+        $st = $this->pdo->prepare('INSERT INTO orders (order_number, public_token, idempotency_key, customer_id, customer_name, phone, email, address_line, area, district, customer_note, subtotal, discount_total, delivery_charge, total, coupon_code, payment_method, payment_mode, payment_status, payment_reference, payment_sender, order_status, notification_status, ip_address, source_channel, utm_source, utm_medium, utm_campaign, referrer, user_agent, ip_hash, created_at, updated_at) VALUES (NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, \'new\', \'not_needed\', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
         $st->execute([
             bin2hex(random_bytes(16)), $c['idempotency_key'], $c['customer_id'], $c['customer_name'], $c['phone'], $c['email'],
             $c['address_line'], $c['area'], $c['district'], $c['customer_note'],
             Money::dec($subtotal), Money::dec($discount), Money::dec($delivery), Money::dec($total), $coupon,
             $c['payment_method'], $c['payment_mode'], $payStatus, $c['payment_reference'], $c['payment_sender'],
-            $c['ip'], $now, $now,
+            $c['ip'],
+            $s['channel'], $s['utm_source'], $s['utm_medium'], $s['utm_campaign'], $s['referrer'], $s['user_agent'],
+            OrderSource::ipHash($c['ip']),
+            $now, $now,
         ]);
         $id = (int) $this->pdo->lastInsertId();
         // Number comes from the row's own auto-increment id: first order is 1001, never reused, no gap-prone counter.
@@ -329,6 +333,7 @@ final class OrderService
             'payment_method' => $method, 'payment_mode' => $mode, 'payment_sender' => $sender, 'payment_reference' => $ref,
             'coupon_code' => $coupon === '' ? null : $coupon, 'idempotency_key' => $key === '' ? null : $key,
             'customer_id' => $cid !== null && $cid > 0 ? $cid : null, 'ip' => mb_substr($ip, 0, 45),
+            'source' => OrderSource::clean($in),
         ], $p];
     }
 
