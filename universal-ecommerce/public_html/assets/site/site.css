@@ -3937,7 +3937,10 @@ form[aria-busy="true"] .btn { pointer-events: none; }
 .section-hero .hero-ctl {
   left: auto; right: clamp(12px, 2.2vw, 22px); bottom: clamp(12px, 2.2vw, 20px);
 }
-.section-hero .hero-main:not(.is-single) .hero-copy { padding-bottom: clamp(64px, 8vw, 78px); }
+/* The controls reach 68px up from the foot of the banner at the widest phone
+   sizes (44px buttons, a 4px pad, its border and the inset). Keep the copy's
+   last line, the trust row, clear of them on every screen. */
+.section-hero .hero-main:not(.is-single) .hero-copy { padding-bottom: 78px; }
 
 /* the three promises the reference banners carry inside the plate */
 .hero-trust {

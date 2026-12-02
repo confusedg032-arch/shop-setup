@@ -8,7 +8,7 @@ declare(strict_types=1);
  * Run with: tools/phpbulk/php tools/seed.php
  */
 
-require __DIR__ . '/../universal-ecommerce/private/app/bootstrap.php';
+require_once __DIR__ . '/../universal-ecommerce/private/app/bootstrap.php';
 
 use App\Catalog\Categories;
 use App\Catalog\Products;
@@ -245,6 +245,16 @@ if ($hasSections > 0) {
                 'headline' => 'Everyday goods, made to last',
                 'subtitle' => 'Thoughtful clothing, bags and home pieces, made in small batches in Dhaka.',
                 'button_label' => 'Shop new arrivals',
+                'button_link' => '/new',
+            ],
+        ],
+        // A second consecutive hero turns the banner into the slider (arrows, dots, pause).
+        [
+            'type' => 'hero',
+            'config' => [
+                'headline' => 'New season, new silhouettes',
+                'subtitle' => 'Fresh cuts and small-batch fabrics for the months ahead.',
+                'button_label' => 'See what is new',
                 'button_link' => '/new',
             ],
         ],

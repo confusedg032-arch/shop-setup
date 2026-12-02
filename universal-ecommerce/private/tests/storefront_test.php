@@ -283,8 +283,11 @@ check('an empty cart cannot place another order', !$again['ok']);
 section('7. Pages render');
 $shop = Shop::make();
 $home = $shop->home();
-check('the home renders the banner slider', substr_count($home, 'class="hero-slide"') === 2, (string) substr_count($home, 'class="hero-slide"'));
-check('the slider has arrows, dots and a pause button', str_contains($home, 'data-hero-prev') && str_contains($home, 'data-hero-dots') && str_contains($home, 'data-hero-pause'));
+// The track must hold both banners: two separate single-hero blocks would hide the controls.
+$track = preg_match('/data-slides>(.*?)class="hero-ctl"/s', $home, $m) === 1 ? $m[1] : '';
+check('one slider track holds both banners', substr_count($home, 'data-slides') === 1 && substr_count($track, 'class="hero-slide"') === 2, (string) substr_count($track, 'class="hero-slide"'));
+check('the second banner still renders its headline', str_contains($track, 'New season, new silhouettes'));
+check('the slider has one set of arrows, dots and a pause button', substr_count($home, 'data-hero-prev') === 1 && substr_count($home, 'data-hero-next') === 1 && substr_count($home, 'data-hero-dots') === 1 && substr_count($home, 'data-hero-pause') === 1);
 check('the layout prints the fifteen axes', substr_count($home, 'data-') >= 15);
 check('the theme link comes first', strpos($home, '/assets/theme.css') < strpos($home, 'site/site.css'));
 $listing = $shop->listing(['mode' => 'all']);
