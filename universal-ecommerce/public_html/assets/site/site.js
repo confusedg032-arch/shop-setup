@@ -13,6 +13,13 @@
     if (!root || slides.length === 0) return;
     var dotsWrap = root.querySelector('[data-hero-dots]');
     var pauseBtn = root.querySelector('[data-hero-pause]');
+    var trust = root.querySelector('.hero-trust');
+    // Reduced motion stops autoplay at the source, so a pause control would promise something the
+    // slider never does.
+    if (reduceMotion && pauseBtn) {
+      pauseBtn.remove();
+      pauseBtn = null;
+    }
     var index = 0;
     var timer = null;
     var userPaused = false;
@@ -25,6 +32,21 @@
         if (i === index) dot.setAttribute('aria-current', 'true');
         else dot.removeAttribute('aria-current');
       });
+      // Off-screen slides keep their links out of the tab order and the accessibility tree.
+      slides.forEach(function (slide, i) {
+        if (i === index) {
+          slide.removeAttribute('inert');
+          slide.removeAttribute('aria-hidden');
+        } else {
+          slide.setAttribute('inert', '');
+          slide.setAttribute('aria-hidden', 'true');
+        }
+      });
+      // One promise row, carried to whichever slide is on show.
+      if (trust) {
+        var copy = slides[index].querySelector('.hero-copy');
+        if (copy && trust.parentNode !== copy) copy.appendChild(trust);
+      }
     }
 
     function go(next) {

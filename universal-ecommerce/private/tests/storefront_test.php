@@ -288,6 +288,8 @@ $track = preg_match('/data-slides>(.*?)class="hero-ctl"/s', $home, $m) === 1 ? $
 check('one slider track holds both banners', substr_count($home, 'data-slides') === 1 && substr_count($track, 'class="hero-slide"') === 2, (string) substr_count($track, 'class="hero-slide"'));
 check('the second banner still renders its headline', str_contains($track, 'New season, new silhouettes'));
 check('the slider has one set of arrows, dots and a pause button', substr_count($home, 'data-hero-prev') === 1 && substr_count($home, 'data-hero-next') === 1 && substr_count($home, 'data-hero-dots') === 1 && substr_count($home, 'data-hero-pause') === 1);
+check('the promises print once, not once per banner', substr_count($home, 'class="hero-trust"') === 1);
+check('the second banner starts out of the tab order', substr_count($track, 'class="hero-slide" inert aria-hidden="true"') === 1);
 check('the layout prints the fifteen axes', substr_count($home, 'data-') >= 15);
 check('the theme link comes first', strpos($home, '/assets/theme.css') < strpos($home, 'site/site.css'));
 $listing = $shop->listing(['mode' => 'all']);
