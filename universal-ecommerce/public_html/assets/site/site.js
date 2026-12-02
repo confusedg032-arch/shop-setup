@@ -118,20 +118,22 @@
     });
   });
 
-  /* ---------- Gallery: the chosen thumb drives the stage plate ---------- */
+  /* ---------- Gallery: a thumb swaps the picture on the stage ---------- */
   document.querySelectorAll('.pdp-thumbs').forEach(function (row) {
-    var stage = document.getElementById('pdp-plate');
+    var stage = document.getElementById('pdp-main');
     if (!stage) return;
-    row.querySelectorAll('[data-plate]').forEach(function (thumb) {
+    row.querySelectorAll('.thumb').forEach(function (thumb) {
       thumb.addEventListener('click', function () {
-        row.querySelectorAll('[data-plate]').forEach(function (other) {
-          other.classList.toggle('is-active', other === thumb);
-          if (other === thumb) other.setAttribute('aria-current', 'true');
+        var src = thumb.getAttribute('data-plate-src');
+        if (!src) return;
+        stage.src = src;
+        stage.alt = thumb.getAttribute('data-alt') || '';
+        row.querySelectorAll('.thumb').forEach(function (other) {
+          var on = other === thumb;
+          other.classList.toggle('is-active', on);
+          if (on) other.setAttribute('aria-current', 'true');
           else other.removeAttribute('aria-current');
         });
-        stage.setAttribute('data-weave', thumb.getAttribute('data-plate') || 'twill');
-        if (thumb.dataset.tone) stage.setAttribute('data-tone', thumb.dataset.tone);
-        if (thumb.dataset.fabric) stage.setAttribute('data-fabric', thumb.dataset.fabric);
       });
     });
   });

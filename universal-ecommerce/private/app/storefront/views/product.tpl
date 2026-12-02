@@ -4,18 +4,19 @@
 <div class="pdp-gallery">
 {{#if images}}
 <div class="pdp-stage">
-{{#each images}}{{#if @first}}<img class="pdp-main" src="{{ large }}" alt="{{ alt }}" width="{{ width }}" height="{{ height }}" fetchpriority="high" decoding="async">{{/if}}{{/each}}
+{{#each images}}{{#if @first}}<img class="pdp-main" id="pdp-main" src="{{ large }}" alt="{{ alt }}" width="{{ width }}" height="{{ height }}" fetchpriority="high" decoding="async">{{/if}}{{/each}}
 </div>
+{{#if has_gallery}}
 <div class="pdp-thumbs">
-{{#each images}}<a class="thumb{{#if @first}} is-active{{/if}}" href="#plate-{{ @number }}" data-plate-src="{{ large }}" aria-label="{{ alt }}"><img src="{{ thumb }}" alt="" width="120" height="120" loading="lazy" decoding="async"></a>{{/each}}
+{{#each images}}<button class="thumb{{#if @first}} is-active{{/if}}" type="button" data-plate-src="{{ large }}" data-alt="{{ alt }}" aria-label="{{ alt }}"{{#if @first}} aria-current="true"{{/if}}><img src="{{ thumb }}" alt="" width="120" height="120" loading="lazy" decoding="async"></button>{{/each}}
 </div>
+{{/if}}
 {{else}}
 <div class="pdp-stage"><span class="ph" data-tone="3" aria-hidden="true"><span class="ph-mark">{{ shop_short }}</span></span></div>
 {{/if}}
 <ul class="pdp-spec">
 {{#if sku}}<li>Code {{ sku }}</li>{{/if}}
 {{#if selected_variant_label}}<li>{{ selected_variant_label }}</li>{{/if}}
-{{#if stock_text}}<li>{{ stock_text }}</li>{{/if}}
 </ul>
 </div>
 

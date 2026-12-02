@@ -274,6 +274,7 @@ final class Shop
             'sellable' => $sellable,
             'has_variants' => (bool) $product['has_variants'],
             'images' => $images,
+            'has_gallery' => count($images) > 1,
             'options' => $options,
             'variants' => $variants,
             'variant_links' => array_map(static fn (array $v): array => [

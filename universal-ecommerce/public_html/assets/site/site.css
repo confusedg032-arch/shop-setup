@@ -574,8 +574,10 @@ ul { margin: 0; padding: 0; list-style: none; }
   border-radius: var(--radius); background: none; cursor: pointer; overflow: hidden;
   min-height: 44px;
 }
+.thumb:hover { border-color: var(--c-muted); }
 .thumb.is-active { border-color: var(--c-primary); box-shadow: 0 0 0 1px var(--c-primary); }
 .thumb .ph { font-size: 0; aspect-ratio: 1/1; }
+.thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
 .pdp-buy { display: grid; gap: calc(12px * var(--sp)); align-content: start; }
 .pdp-title { font-size: var(--pdp-title, 2.15rem); font-weight: var(--head-weight, 400); line-height: 1.1; letter-spacing: -.02em; }
