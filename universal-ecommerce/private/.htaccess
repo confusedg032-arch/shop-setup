@@ -1,0 +1,9 @@
+# Nothing in private/ may be opened from the web. This matters when private/ sits inside the web root.
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>
+Options -Indexes

@@ -1,0 +1,29 @@
+{
+  "files": {
+    "main.css": "/admin/static/css/main.9b39e06e.css",
+    "main.js": "/admin/static/js/main.6f75fde3.js",
+    "static/media/material-icons-two-tone.woff": "/admin/static/media/material-icons-two-tone.3baa5b8f3469222b822d.woff",
+    "static/media/material-icons-two-tone.woff2": "/admin/static/media/material-icons-two-tone.4ef4218c522f1eb6b5b1.woff2",
+    "static/media/material-icons-round.woff": "/admin/static/media/material-icons-round.5d681e2edae8c60630db.woff",
+    "static/media/material-icons-outlined.woff": "/admin/static/media/material-icons-outlined.f882956fd323fd322f31.woff",
+    "static/media/material-icons-round.woff2": "/admin/static/media/material-icons-round.c380809fd3677d7d6903.woff2",
+    "static/media/material-icons.woff": "/admin/static/media/material-icons.4d73cb90e394b34b7670.woff",
+    "static/media/material-icons-sharp.woff": "/admin/static/media/material-icons-sharp.3a4004a46a653d4b2166.woff",
+    "static/media/material-icons-outlined.woff2": "/admin/static/media/material-icons-outlined.6f420cf17cc0d7676fad.woff2",
+    "static/media/material-icons-sharp.woff2": "/admin/static/media/material-icons-sharp.219aa9140e099e6c72ed.woff2",
+    "static/media/material-icons.woff2": "/admin/static/media/material-icons.0c35d18bf06992036b69.woff2",
+    "static/media/roboto-latin-500-normal.woff2": "/admin/static/media/roboto-latin-500-normal.f25d774ecfe0996f8eb5.woff2",
+    "static/media/roboto-latin-700-normal.woff2": "/admin/static/media/roboto-latin-700-normal.227c93190fe7f82de3f8.woff2",
+    "static/media/roboto-latin-400-normal.woff2": "/admin/static/media/roboto-latin-400-normal.b009a76ad6afe4ebd301.woff2",
+    "static/media/roboto-latin-300-normal.woff2": "/admin/static/media/roboto-latin-300-normal.c48fb6765a9fcb00b330.woff2",
+    "static/media/roboto-latin-300-normal.woff": "/admin/static/media/roboto-latin-300-normal.0515ab82dae6923cab85.woff",
+    "static/media/roboto-latin-500-normal.woff": "/admin/static/media/roboto-latin-500-normal.1f075502d0094a398e21.woff",
+    "static/media/roboto-latin-700-normal.woff": "/admin/static/media/roboto-latin-700-normal.666d7a2f9db53cf52e2d.woff",
+    "static/media/roboto-latin-400-normal.woff": "/admin/static/media/roboto-latin-400-normal.3f2b9a42f643e62a49b7.woff",
+    "index.html": "/admin/index.html"
+  },
+  "entrypoints": [
+    "static/css/main.9b39e06e.css",
+    "static/js/main.6f75fde3.js"
+  ]
+}

@@ -1,0 +1,283 @@
+/* ============================================================
+   Independent value sets. Each block belongs to one axis only:
+
+     [data-palette]  colour only
+     [data-type]     font pair only
+     [data-radius]   corner shape only
+
+   Layout axes (nav, search, hero, card, pdp, ratio, density,
+   columns) live in theme.css. Mixing any palette with any layout
+   is the whole point: nothing here may set a layout token, and no
+   axis rule in theme.css may set a colour.
+   ============================================================ */
+
+/* The taka sign alone, subset from Noto Sans Bengali to U+09F3 (1.4 KB).
+   Browsers choose a face per codepoint, so ৳ stops falling back to whatever
+   system font happens to carry it, while every other character keeps the
+   shop's own type. */
+@font-face {
+  font-family: "Taka Sign";
+  src: url("fonts/taka-sign.ttf") format("truetype");
+  font-weight: 400 700; font-style: normal; font-display: swap;
+  unicode-range: U+09F3;
+}
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("fonts/instrumentsans-400-normal.woff2") format("woff2");
+  font-weight: 400 700; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("fonts/instrumentserif-400-normal.woff2") format("woff2");
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("fonts/instrumentserif-400-italic.woff2") format("woff2");
+  font-weight: 400; font-style: italic; font-display: swap;
+}
+
+:root {
+  --font-sans: "Taka Sign", "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-serif: "Taka Sign", "Instrument Serif", "Iowan Old Style", "Palatino Linotype", Georgia, "Times New Roman", serif;
+
+  /* neutral fallback palette, used when a saved palette is unknown */
+  --c-primary: #1a4d8f;
+  --c-primary-ink: #ffffff;
+  --c-accent: #8fb3e0;
+  --c-sale: #c62828;
+  --c-bg: #ffffff;
+  --c-surface: #ffffff;
+  --c-soft: #f4f6f9;
+  --c-band: #eef2f7;
+  --c-ink: #141b24;
+  --c-muted: #5b6675;
+  --c-line: #e3e7ec;
+  --c-focus: #1a4d8f;
+  --c-price: #141b24;
+
+  --container: 1240px;
+}
+
+/* ---------- Axis: palette ---------- */
+
+/* Warm ink on paper. The default: one ink, one brass, no gradients. */
+[data-palette="atelier"] {
+  --c-primary: #1c1a16; --c-primary-ink: #fbf9f3;
+  --c-accent: #a8875a; --c-sale: #a63a26;
+  --c-bg: #faf8f3; --c-surface: #fffdf9;
+  --c-soft: #f1ece2; --c-band: #eae4d7;
+  --c-ink: #1c1a16; --c-muted: #6f6759; --c-line: #e0d9ca;
+  --c-focus: #1c1a16; --c-price: #1c1a16;
+  --c-nav: #fffdf9; --c-nav-ink: #1c1a16;
+  --c-slide: #24211c;
+  --c-slide-b: #332e26;
+  --c-footer-bg: #1c1a16; --c-footer-ink: #f1ece2;
+  --container: 1280px;
+  --logo-case: uppercase; --logo-tracking: .2em; --logo-weight: 500; --logo-size: 1.02rem;
+  --nav-case: uppercase; --nav-size: .72rem; --nav-tracking: .12em; --nav-weight: 500;
+  --nav-radius: 2px;
+  --section-title: 1.55rem;
+  --head-tracking: -0.015em;
+  --ribbon-radius: 2px;
+  --header-shadow: 0 1px 0 rgba(28, 26, 22, .06);
+}
+
+[data-palette="ocean"] {
+  --c-primary: #1299e8; --c-primary-ink: #08243c;
+  --c-accent: #b464d9; --c-sale: #d92a20;
+  --c-soft: #f2f6fb; --c-band: #eaf3fd;
+  --c-ink: #16233a; --c-muted: #5d6b82; --c-line: #e0e8f2;
+  --c-focus: #1299e8; --c-price: #16233a;
+  --c-nav: #ffffff; --c-nav-ink: #16233a; --c-nav-active: #0b6fa8;
+  --c-slide: linear-gradient(112deg, #0b5c86, #1299e8);
+  --c-slide-b: linear-gradient(112deg, #16233a, #2f4a6d);
+  --container: 1260px;
+  --logo-tracking: -0.02em;
+}
+
+[data-palette="graphite"] {
+  --c-primary: #14181f; --c-primary-ink: #ffffff;
+  --c-accent: #c8102e; --c-sale: #c8102e;
+  --c-soft: #f5f5f6; --c-band: #ececee;
+  --c-ink: #101418; --c-muted: #61676f; --c-line: #e2e3e6;
+  --c-focus: #c8102e; --c-price: #101418;
+  --c-nav: #ffffff; --c-nav-ink: #101418;
+  --c-slide: linear-gradient(110deg, #101418, #3a424e);
+  --c-slide-b: #242a33;
+  --header-shadow: 0 1px 0 rgba(16, 20, 24, .06);
+  --container: 1320px;
+  --logo-case: uppercase; --logo-tracking: .12em; --logo-weight: 800;
+}
+
+[data-palette="sand"] {
+  --c-primary: #7a4500; --c-primary-ink: #fffbf6;
+  --c-accent: #d4a97a; --c-sale: #c0392b;
+  --c-bg: #fffbf6; --c-surface: #ffffff;
+  --c-soft: #f8efe3; --c-band: #f6ecdd;
+  --c-ink: #2a1b0a; --c-muted: #7b664e; --c-line: #ecdfcc;
+  --c-focus: #7a4500; --c-price: #7a4500;
+  --c-nav: #ffffff; --c-nav-ink: #2a1b0a;
+  --c-slide: linear-gradient(112deg, #7a4500, #d4a97a);
+  --c-slide-b: linear-gradient(112deg, #2a1b0a, #6b4a22);
+  --c-footer-bg: #2a1b0a; --c-footer-ink: #fffbf6;
+  --ribbon-radius: 999px;
+  --btn-case: uppercase; --btn-tracking: .04em;
+  --container: 1260px;
+}
+
+[data-palette="crimson"] {
+  --c-primary: #b02a30; --c-primary-ink: #ffffff;
+  --c-accent: #f0a500; --c-sale: #d63a2f;
+  --c-soft: #f6f6f6; --c-band: #f1f1f1;
+  --c-ink: #232323; --c-muted: #6a6a6a; --c-line: #e4e4e4;
+  --c-focus: #b02a30; --c-price: #b02a30;
+  --c-nav: #ffffff; --c-nav-ink: #232323;
+  --c-slide: linear-gradient(112deg, #b02a30, #7d1c21);
+  --c-slide-b: linear-gradient(112deg, #1f6f5c, #2f9c81);
+  --container: 1200px;
+  --section-title: 1.12rem;
+}
+
+[data-palette="rose"] {
+  --c-primary: #b03e63; --c-primary-ink: #ffffff;
+  --c-accent: #e8b4c6; --c-sale: #c2185b;
+  --c-bg: #fffdfc; --c-surface: #ffffff;
+  --c-soft: #fdf2f5; --c-band: #fbebf0;
+  --c-ink: #2b1b21; --c-muted: #7a6570; --c-line: #f0e1e6;
+  --c-focus: #b03e63; --c-price: #2b1b21;
+  --c-nav: #ffffff; --c-nav-ink: #2b1b21;
+  --c-slide: linear-gradient(112deg, #b03e63, #e8b4c6);
+  --c-slide-b: linear-gradient(112deg, #2b1b21, #6d4a56);
+  --btn-case: uppercase; --btn-tracking: .06em; --btn-size: .8rem;
+  --container: 1240px;
+}
+
+[data-palette="walnut"] {
+  --c-primary: #6b4a2f; --c-primary-ink: #fbf8f4;
+  --c-accent: #a8896a; --c-sale: #a33a2a;
+  --c-bg: #fbf8f4; --c-surface: #ffffff;
+  --c-soft: #f3ece3; --c-band: #f0e8df;
+  --c-ink: #241a12; --c-muted: #74655a; --c-line: #e6dbcf;
+  --c-focus: #6b4a2f; --c-price: #241a12;
+  --c-nav: #ffffff; --c-nav-ink: #241a12;
+  --c-slide: #e9dfd3;
+  --c-slide-b: #2f251c;
+  --c-slide-ink: #241a12;
+  --c-slide-b-ink: #fbf8f4;
+  /* light slide, dark ink: the banner needs no scrim */
+  --c-scrim: none;
+  --c-on-slide-bg: #241a12; --c-on-slide-ink: #fbf8f4;
+  --c-on-slide-b-bg: #fbf8f4; --c-on-slide-b-ink: #241a12;
+  --container: 1340px;
+  --logo-case: uppercase; --logo-tracking: .14em; --logo-size: 1.2rem;
+  --nav-case: uppercase; --nav-size: .76rem; --nav-tracking: .08em;
+  --section-title: 1.4rem;
+}
+
+[data-palette="leaf"] {
+  --c-primary: #2e7d32; --c-primary-ink: #ffffff;
+  --c-accent: #f9a825; --c-sale: #b23a12;
+  --c-soft: #f4f8f4; --c-band: #eaf3ea;
+  --c-ink: #1d2a1f; --c-muted: #5f6f62; --c-line: #e2ebe2;
+  --c-focus: #2e7d32; --c-price: #1d2a1f;
+  --c-nav: #2e7d32; --c-nav-ink: #ffffff; --c-nav-active: #ffffff;
+  --c-slide: linear-gradient(112deg, #2e7d32, #79b95f);
+  --c-slide-b: linear-gradient(112deg, #1d2a1f, #47603f);
+  --cat-radius: 8px;
+  --container: 1260px;
+}
+
+[data-palette="flare"] {
+  --c-primary: #f85606; --c-primary-ink: #2a1105;
+  --c-accent: #c2fffa; --c-sale: #c2410c;
+  --c-soft: #f5f5f5; --c-band: #f5f5f5;
+  --c-ink: #212121; --c-muted: #6b6b6b; --c-line: #e6e6e6;
+  --c-focus: #f85606; --c-price: #a83b06;
+  --c-nav: #b83a06; --c-nav-ink: #ffffff; --c-nav-active: #ffffff;
+  --c-slide: linear-gradient(112deg, #f85606, #ff8a3d);
+  --c-slide-b: linear-gradient(112deg, #007c65, #00a389);
+  --c-footer-bg: #f5f5f5;
+  --ribbon-radius: 2px;
+  --container: 1210px;
+  --section-title: 1.1rem;
+}
+
+[data-palette="mono"] {
+  --c-primary: #111111; --c-primary-ink: #ffffff;
+  --c-accent: #ffffff; --c-sale: #b00020;
+  --c-soft: #f4f4f4; --c-band: #efefef;
+  --c-ink: #111111; --c-muted: #656565; --c-line: #e1e1e1;
+  --c-focus: #111111; --c-price: #111111;
+  --c-nav: #111111; --c-nav-ink: #ffffff; --c-nav-active: #ffffff;
+  --c-slide: linear-gradient(112deg, #111111, #3d3d3d);
+  --c-slide-b: #f4f4f4;
+  --c-slide-ink: #ffffff;
+  --c-slide-b-ink: #111111;
+  --c-on-slide-b-bg: #111111; --c-on-slide-b-ink: #ffffff;
+  --container: 1320px;
+  --head-tracking: .06em;
+  --section-case: uppercase; --section-tracking: .1em; --section-title: 1rem;
+  --btn-case: uppercase; --btn-tracking: .1em;
+  --nav-case: uppercase; --nav-tracking: .1em; --nav-size: .76rem;
+  --logo-case: uppercase; --logo-tracking: .18em; --logo-weight: 700;
+}
+
+[data-palette="ivory"] {
+  --c-primary: #8c6a3f; --c-primary-ink: #fcfaf6;
+  --c-accent: #c9a86a; --c-sale: #9b2c2c;
+  --c-bg: #fcfaf6; --c-surface: #ffffff;
+  --c-soft: #f6f1e8; --c-band: #f1eade;
+  --c-ink: #1e1b18; --c-muted: #756d63; --c-line: #e8ddcb;
+  --c-focus: #8c6a3f; --c-price: #1e1b18;
+  --c-nav: #ffffff; --c-nav-ink: #1e1b18;
+  --c-slide: #efe6d6;
+  --c-slide-b: #1e1b18;
+  --c-slide-ink: #1e1b18;
+  --c-slide-b-ink: #fcfaf6;
+  --c-scrim: none;
+  --c-on-slide-bg: #1e1b18; --c-on-slide-ink: #fcfaf6;
+  --container: 1280px;
+  --logo-case: uppercase; --logo-tracking: .2em; --logo-weight: 500; --logo-size: 1.15rem;
+  --nav-case: uppercase; --nav-size: .74rem; --nav-tracking: .1em;
+  --section-title: 1.35rem;
+}
+
+/* ---------- Axis: type ---------- */
+
+[data-type="sans"] {
+  --font-head: var(--font-sans);
+  --font-body: var(--font-sans);
+  --head-weight: 700;
+  --head-tracking: -0.01em;
+  --card-title: .88rem;
+  --card-title-weight: 600;
+  --price-size: 1rem;
+}
+
+[data-type="serif"] {
+  --font-head: var(--font-serif);
+  --font-body: var(--font-sans);
+  --head-weight: 400;
+  --head-tracking: 0;
+  --card-title: .92rem;
+  --card-title-weight: 500;
+  --price-size: 1.05rem;
+}
+
+/* ---------- Axis: corner shape ---------- */
+
+[data-radius="sharp"] {
+  --radius: 0px; --radius-lg: 0px;
+  --card-radius: 0px; --cat-radius: 4px; --logo-radius: 0px;
+}
+
+[data-radius="soft"] {
+  --radius: 6px; --radius-lg: 10px;
+  --card-radius: 6px; --logo-radius: 6px;
+}
+
+[data-radius="round"] {
+  --radius: 14px; --radius-lg: 22px;
+  --card-radius: 18px; --cat-radius: 50%; --logo-radius: 50%;
+}

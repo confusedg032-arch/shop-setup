@@ -1,0 +1,29 @@
+{
+  "id": "warm-light",
+  "name": "Warm light",
+  "description": "Cream background, earthy tones and a serif heading. Friendly and soft.",
+  "reference_note": "",
+  "tokens": {
+    "colors": {
+      "background": "#fffaf3",
+      "surface": "#f7efe3",
+      "text": "#2b2118",
+      "muted": "#6a5a4a",
+      "primary": "#9a3412",
+      "on_primary": "#ffffff",
+      "accent": "#8a4b08",
+      "border": "#e5d8c6",
+      "success": "#2f6f3e",
+      "warning": "#92520a",
+      "danger": "#a52a2a"
+    },
+    "heading_font": "lora",
+    "body_font": "source-sans-3",
+    "radius": "round",
+    "density": "airy",
+    "shadow": "soft",
+    "button_style": "pill",
+    "card_style": "raised",
+    "header_style": "centered"
+  }
+}

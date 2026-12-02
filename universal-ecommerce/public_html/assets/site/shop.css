@@ -1,0 +1,105 @@
+/* Storefront layer: the few pieces the kit did not need (real photos, form errors, order pages).
+   It only styles elements the kit already lays out, so every layout axis keeps working.
+   Every colour is a token; no palette or layout value is set here. */
+
+/* A photo fills the plate the card axis already draws. */
+.card-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.pdp-main { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pdp-stage { position: relative; overflow: hidden; }
+.pdp-thumbs .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cat-img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: inherit; }
+.hero-media img, .promo-img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: inherit; }
+
+/* The monogram plate used when a product has no photo yet (never a stock photo). */
+.ph { display: grid; place-items: center; background: var(--c-soft, #f1ece2); }
+.ph .ph-mark { font-family: var(--font-heading, Georgia, serif); font-size: clamp(1.5rem, 4vw, 2.25rem); letter-spacing: .12em; color: var(--c-muted, #6f6759); opacity: .55; }
+
+/* Announcement bar (Appearance setting), above the header. */
+.announce { background: var(--c-primary); color: var(--c-primary-ink); font-size: .875rem; text-align: center; padding: .55rem 1rem; }
+.announce a { color: inherit; text-decoration: underline; }
+
+/* Chips used for product options: real links, so the page works without JavaScript. */
+.pdp-variants .chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+.pdp-variants .chip { display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; padding: .5rem .9rem; border: 1px solid var(--c-line); border-radius: var(--radius-sm, 4px); background: var(--c-surface); color: var(--c-ink); font-size: .9375rem; text-decoration: none; }
+.pdp-variants .chip:hover { border-color: var(--c-primary); }
+.pdp-variants .chip.is-active { border-color: var(--c-primary); box-shadow: inset 0 0 0 1px var(--c-primary); font-weight: 600; }
+.pdp-variants .chip.is-off { color: var(--c-muted); text-decoration: line-through; }
+
+/* Forms: one field shape, errors under the field. */
+.field { display: flex; flex-direction: column; gap: .35rem; margin-bottom: 1rem; }
+.field-row { display: grid; gap: 1rem; grid-template-columns: 1fr 1fr; }
+.field input, .field select, .field textarea { min-height: 44px; padding: .6rem .75rem; border: 1px solid var(--c-line); border-radius: var(--radius-sm, 4px); background: var(--c-surface); color: var(--c-ink); font: inherit; }
+.field-error { color: var(--c-danger, #b3261e); font-size: .875rem; }
+.error-summary { border: 1px solid var(--c-danger, #b3261e); background: var(--c-soft); padding: 1rem 1.25rem; margin: 1.5rem 0; border-radius: var(--radius-sm, 4px); }
+.error-summary h2 { font-size: 1rem; margin: 0 0 .5rem; }
+.error-summary ul { margin: 0; padding-left: 1.1rem; }
+.hp-field { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+/* Cart and checkout layout. */
+.cart-shell, .checkout-grid, .order-grid { display: grid; gap: 2rem; grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); align-items: start; margin: 1.5rem 0 3rem; }
+.cart-line { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--c-line); align-items: center; }
+.cart-media { display: block; width: 96px; aspect-ratio: 1; border-radius: var(--radius-sm, 4px); overflow: hidden; background: var(--c-soft); }
+.cart-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cart-name { font-size: 1rem; margin: 0 0 .25rem; }
+.cart-option, .cart-unit, .cart-stock { margin: 0; color: var(--c-muted); font-size: .875rem; }
+.cart-controls { display: flex; flex-direction: column; gap: .5rem; align-items: flex-start; }
+.cart-line-total { font-weight: 600; white-space: nowrap; }
+.cart-summary, .checkout-summary, .order-side { border: 1px solid var(--c-line); border-radius: var(--radius-md, 8px); padding: 1.25rem; background: var(--c-surface); position: sticky; top: 1rem; }
+.totals { margin: 1rem 0; }
+.totals div { display: flex; justify-content: space-between; gap: 1rem; padding: .3rem 0; }
+.totals dt { color: var(--c-muted); }
+.totals dd { margin: 0; font-variant-numeric: tabular-nums; }
+.totals-grand { border-top: 1px solid var(--c-line); margin-top: .5rem; padding-top: .6rem !important; font-weight: 700; }
+.coupon-row { display: flex; gap: .5rem; }
+.coupon-row input { flex: 1; min-height: 44px; padding: .5rem .75rem; border: 1px solid var(--c-line); border-radius: var(--radius-sm, 4px); background: var(--c-surface); }
+.link-danger { background: none; border: 0; padding: .35rem 0; min-height: 44px; color: var(--c-danger, #b3261e); text-decoration: underline; cursor: pointer; font: inherit; }
+.cart-note { color: var(--c-muted); font-size: .875rem; }
+.btn-block { display: block; width: 100%; text-align: center; }
+.checkout-block { border: 1px solid var(--c-line); border-radius: var(--radius-md, 8px); padding: 1.25rem; margin-bottom: 1.5rem; background: var(--c-surface); }
+.checkout-block h2 { font-size: 1.05rem; margin: 0 0 1rem; }
+.pay-methods { display: grid; gap: .75rem; }
+.pay-method { display: flex; gap: .75rem; align-items: flex-start; border: 1px solid var(--c-line); border-radius: var(--radius-sm, 4px); padding: .85rem 1rem; min-height: 44px; }
+.pay-method:has(input:checked) { border-color: var(--c-primary); box-shadow: inset 0 0 0 1px var(--c-primary); }
+.pay-method-body { display: flex; flex-direction: column; gap: .15rem; }
+.pay-method-body small { color: var(--c-muted); }
+.pay-manual { margin: .5rem 0 0 2rem; }
+.summary-lines { list-style: none; margin: 0 0 1rem; padding: 0; }
+.summary-lines li { display: flex; justify-content: space-between; gap: 1rem; padding: .35rem 0; border-bottom: 1px solid var(--c-line); font-size: .9375rem; }
+.summary-lines small { color: var(--c-muted); }
+
+/* Order confirmation. */
+.order-items { width: 100%; border-collapse: collapse; margin-bottom: 1rem; }
+.order-items th, .order-items td { text-align: left; padding: .6rem .4rem; border-bottom: 1px solid var(--c-line); vertical-align: top; }
+.order-items td small { display: block; color: var(--c-muted); }
+.order-meta { color: var(--c-muted); font-size: .875rem; }
+.order-payment-note { background: var(--c-soft); border-left: 3px solid var(--c-primary); padding: .85rem 1rem; border-radius: var(--radius-sm, 4px); }
+.order-payment-note { max-width: 46rem; }
+
+/* Text pages and the empty shop. */
+.prose { max-width: 44rem; }
+.prose h2 { font-size: 1.4rem; margin: 1.6rem 0 .5rem; }
+.prose h3 { font-size: 1.15rem; margin: 1.2rem 0 .4rem; }
+.prose p, .prose li { line-height: 1.7; }
+.prose img { max-width: 100%; height: auto; border-radius: var(--radius-sm, 4px); }
+.empty-shop { text-align: center; padding: 4rem 1rem; max-width: 40rem; margin-inline: auto; }
+
+/* Paging (the kit owns the look; this keeps the gap element quiet). */
+.pager-gap { list-style: none; color: var(--c-muted); }
+
+/* Sign in / register and the account page. */
+.auth-shell { max-width: 34rem; }
+.auth-form { border: 1px solid var(--c-line); border-radius: var(--radius-md, 8px); padding: 1.5rem; background: var(--c-surface); margin: 1.5rem 0; }
+.auth-alt { color: var(--c-muted); }
+.auth-alt a { color: inherit; }
+.order-history { list-style: none; margin: 0; padding: 0; }
+.order-history-line { display: flex; justify-content: space-between; gap: 1rem; padding: .7rem 0; border-bottom: 1px solid var(--c-line); }
+.order-history-line small { color: var(--c-muted); }
+.action-account .action-label { max-width: 7.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+@media (max-width: 860px) {
+  .cart-shell, .checkout-grid, .order-grid { grid-template-columns: 1fr; }
+  .cart-summary, .checkout-summary, .order-side { position: static; }
+  .cart-line { grid-template-columns: 72px minmax(0, 1fr); }
+  .cart-line-total { grid-column: 2; }
+  .field-row { grid-template-columns: 1fr; }
+}

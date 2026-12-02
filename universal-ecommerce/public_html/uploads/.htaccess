@@ -1,0 +1,49 @@
+# Uploaded pictures live here. Nothing in this folder may ever run as a program, and folders cannot be listed.
+# (Part of task 04. Keep this file. Do not remove it when uploading the site.)
+Options -Indexes -ExecCGI -Includes
+<IfModule mod_autoindex.c>
+    IndexIgnore *
+</IfModule>
+
+# Switch PHP off for this folder, whichever way PHP is attached.
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php7.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php8.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_mime.c>
+    RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .php8 .pht .phar .cgi .pl .py .sh .shtml
+    RemoveType .php .phtml .php3 .php4 .php5 .php7 .php8 .pht .phar
+</IfModule>
+<IfModule mod_rewrite.c>
+    RewriteEngine Off
+</IfModule>
+
+# Allow-list: refuse every file, then allow only picture files by name.
+<IfModule mod_authz_core.c>
+    <FilesMatch ".*">
+        Require all denied
+    </FilesMatch>
+    <FilesMatch "\.(webp|jpe?g|png)$">
+        Require all granted
+    </FilesMatch>
+</IfModule>
+<IfModule !mod_authz_core.c>
+    <FilesMatch ".*">
+        Order allow,deny
+        Deny from all
+    </FilesMatch>
+    <FilesMatch "\.(webp|jpe?g|png)$">
+        Order allow,deny
+        Allow from all
+    </FilesMatch>
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Content-Security-Policy "default-src 'none'; img-src 'self'; sandbox"
+</IfModule>

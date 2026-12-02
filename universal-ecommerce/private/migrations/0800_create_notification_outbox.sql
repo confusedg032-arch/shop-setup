@@ -1,0 +1,22 @@
+CREATE TABLE IF NOT EXISTS notification_outbox (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  event VARCHAR(40) NOT NULL,
+  order_id BIGINT UNSIGNED NULL DEFAULT NULL,
+  channel VARCHAR(20) NOT NULL,
+  subject VARCHAR(200) NOT NULL DEFAULT '',
+  message MEDIUMTEXT NOT NULL,
+  status VARCHAR(10) NOT NULL DEFAULT 'pending',
+  attempts TINYINT UNSIGNED NOT NULL DEFAULT 0,
+  last_error VARCHAR(255) NULL DEFAULT NULL,
+  next_attempt_at DATETIME NULL DEFAULT NULL,
+  locked_until DATETIME NULL DEFAULT NULL,
+  sent_at DATETIME NULL DEFAULT NULL,
+  created_at DATETIME NOT NULL,
+  updated_at DATETIME NOT NULL,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_outbox_event_order_channel (event, order_id, channel),
+  KEY idx_outbox_due (status, next_attempt_at),
+  KEY idx_outbox_order (order_id),
+  KEY idx_outbox_created (created_at),
+  CONSTRAINT fk_outbox_order FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci

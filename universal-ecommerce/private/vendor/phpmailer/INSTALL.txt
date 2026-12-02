@@ -1,0 +1,3 @@
+PHPMailer 6.12.0 is bundled in phpmailer/ (official release, tag v6.12.0, from github.com/PHPMailer/PHPMailer).
+Licence: GNU LGPL 2.1 (phpmailer/LICENSE). Keep that file with the library.
+To update: replace phpmailer/src and phpmailer/language with the same folders from a newer official release.

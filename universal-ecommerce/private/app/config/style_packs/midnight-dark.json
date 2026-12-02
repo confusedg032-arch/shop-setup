@@ -1,0 +1,29 @@
+{
+  "id": "midnight-dark",
+  "name": "Midnight dark",
+  "description": "Dark grey background with a bright blue accent. Sharp and modern.",
+  "reference_note": "",
+  "tokens": {
+    "colors": {
+      "background": "#12141a",
+      "surface": "#1b1e26",
+      "text": "#eef0f4",
+      "muted": "#aab0bc",
+      "primary": "#6aa6ff",
+      "on_primary": "#0b1220",
+      "accent": "#ffb454",
+      "border": "#2e333f",
+      "success": "#4ade80",
+      "warning": "#fbbf24",
+      "danger": "#ff7b7b"
+    },
+    "heading_font": "montserrat",
+    "body_font": "open-sans",
+    "radius": "sharp",
+    "density": "comfortable",
+    "shadow": "none",
+    "button_style": "outline",
+    "card_style": "bordered",
+    "header_style": "split"
+  }
+}

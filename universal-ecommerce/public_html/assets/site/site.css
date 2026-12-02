@@ -1,0 +1,3646 @@
+/* ============================================================
+   Storefront theme engine — structure and component layer.
+   Load order: theme.css (this file) then themes.css (values).
+
+   The structure never changes. Every visual difference comes from
+   one independent axis:
+     [data-palette]  colours
+     [data-type]     font pair
+     [data-radius]   corner shape
+     [data-nav]      navigation layout
+     [data-search]   search bar style
+     [data-hero]     banner style
+     [data-card]     product card style
+     [data-pdp]      product page layout
+     [data-ratio]    image shape
+     [data-density]  spacing
+     [data-cols]     grid columns
+   Any value of any axis can be combined with any value of any other.
+   ============================================================ */
+
+/* ---------- 1. Reset and defaults ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--c-ink);
+  background: var(--c-bg);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4 {
+  margin: 0;
+  font-family: var(--font-head);
+  font-weight: var(--head-weight, 700);
+  letter-spacing: var(--head-tracking, -0.01em);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+p { margin: 0; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; }
+ul { margin: 0; padding: 0; list-style: none; }
+
+:focus-visible {
+  outline: 3px solid var(--c-focus, #1d4ed8);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+.icon {
+  width: 18px; height: 18px; flex: 0 0 auto;
+  fill: none; stroke: currentColor; stroke-width: 1.5;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.icon-xs { width: 13px; height: 13px; stroke-width: 1.7; }
+.link-icon { display: inline-flex; align-items: center; gap: 5px; vertical-align: -3px; text-decoration-thickness: 1px; }
+.link-icon .icon { opacity: .7; }
+
+.container {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: calc(16px * var(--sp));
+}
+
+/* ---------- 2. Design lab (the admin control, not storefront markup) ---------- */
+
+/* On a phone the control bar folds to one line: the shop, not the admin, owns
+   the first screen. Opening it brings the quick-start and reset back. */
+
+/* ---------- 3. Buttons ---------- */
+.btn {
+  position: relative;
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 50px; padding: 0 28px;
+  border: 1px solid transparent; border-radius: var(--radius);
+  font-family: var(--font-body); font-size: var(--btn-size, .76rem);
+  font-weight: 600; letter-spacing: var(--btn-tracking, .12em);
+  text-transform: var(--btn-case, uppercase);
+  cursor: pointer; background: none;
+  transition: transform .2s ease, box-shadow .2s ease, background .2s ease, color .2s ease, border-color .2s ease;
+}
+.btn:active { transform: translateY(1px); }
+.btn-primary {
+  background: var(--c-primary);
+  color: var(--c-primary-ink);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, .12);
+}
+.btn-primary:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.07);
+  box-shadow: 0 10px 22px -14px rgba(16, 24, 40, .65);
+}
+.btn-ghost {
+  border-color: var(--c-line);
+  background: transparent;
+  color: var(--c-ink);
+}
+.btn-ghost:hover {
+  border-color: var(--c-ink);
+  color: var(--c-ink);
+  transform: translateY(-1px);
+}
+.btn-block { width: 100%; }
+.btn .icon { width: 15px; height: 15px; transition: transform .18s ease; }
+.btn:hover .icon { transform: translateX(2px); }
+
+/* ---------- 4. Header ---------- */
+.site-header {
+  position: sticky; top: 0; z-index: 50;
+  background: var(--c-surface);
+  border-bottom: 1px solid var(--c-line);
+  box-shadow: var(--header-shadow, none);
+  display: flex; flex-direction: column;
+}
+.band-utility {
+  background: var(--c-bg);
+  color: var(--c-muted);
+  font-size: 0.7rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--c-line);
+}
+.util { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 36px; }
+.util-note { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.util-note .icon { width: 12px; height: 12px; }
+.util-sep { opacity: .4; margin-inline: 8px; }
+.util-links { display: flex; gap: 18px; flex: 0 0 auto; }
+.util-links a:hover { color: var(--c-primary); }
+
+.band-main { background: var(--c-surface); }
+.masthead {
+  display: flex; align-items: center; gap: calc(22px * var(--sp));
+  padding-block: calc(16px * var(--sp));
+}
+.logo { display: flex; align-items: center; gap: 11px; flex: 0 0 auto; }
+.logo-mark {
+  display: grid; place-items: center;
+  width: 34px; height: 34px; border-radius: var(--logo-radius, var(--radius));
+  border: 1px solid var(--c-ink);
+  background: transparent; color: var(--c-ink);
+  font-family: var(--font-serif); font-weight: 400; font-size: 19px; line-height: 1;
+}
+.logo-word {
+  font-family: var(--font-head); font-weight: var(--logo-weight, 800);
+  font-size: var(--logo-size, 1.28rem); letter-spacing: var(--logo-tracking, -0.02em);
+  text-transform: var(--logo-case, none); white-space: nowrap;
+}
+
+/* search */
+.search {
+  display: flex; align-items: stretch; flex: 1 1 auto;
+  min-width: 0; max-width: 700px;
+  background: var(--c-soft);
+  border: 1px solid transparent;
+  border-radius: var(--search-radius, var(--radius));
+  overflow: hidden;
+  transition: box-shadow .15s ease, border-color .15s ease, background .15s ease;
+}
+.search:focus-within {
+  border-color: var(--c-primary);
+  box-shadow: 0 0 0 3px var(--c-band);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-primary) 18%, transparent);
+}
+.search-cat { display: none; align-items: center; border-right: 1px solid var(--c-line); background: transparent; }
+.search-cat-btn {
+  display: flex; align-items: center; gap: 6px; height: 100%;
+  padding: 0 12px; border: 0; background: none; cursor: pointer;
+  font-size: .84rem; color: var(--c-muted); white-space: nowrap;
+}
+.search-cat-btn .icon { width: 14px; height: 14px; }
+.search input[type="search"] {
+  flex: 1 1 auto; min-width: 0;
+  border: 0; background: none; padding: 0 14px;
+  font: inherit; font-size: var(--search-size, .92rem);
+  color: var(--c-ink); outline: none;
+  min-height: 44px;
+}
+.search input::placeholder { color: var(--c-muted); opacity: .85; }
+.search-submit {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-width: 46px; padding: 0 14px; border: 0; cursor: pointer;
+  background: var(--c-primary); color: var(--c-primary-ink);
+  border-radius: var(--search-btn-radius, 0);
+  font-weight: 700; font-size: .84rem; letter-spacing: .02em;
+}
+.search-submit-text { display: none; }
+.search-submit .icon { width: 17px; height: 17px; }
+
+/* actions */
+.actions { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+.action {
+  display: inline-flex; align-items: center; gap: 7px;
+  min-height: 44px; min-width: 44px; padding: 0 9px;
+  border: 0; background: none; cursor: pointer; border-radius: var(--radius);
+  font-size: .82rem; color: var(--c-ink);
+}
+.action:hover { background: var(--c-soft); }
+.action .icon { width: 21px; height: 21px; }
+.action-label { display: none; }
+.action-cart { position: relative; }
+.count {
+  position: absolute; top: 5px; right: 4px;
+  min-width: 17px; height: 17px; padding: 0 4px;
+  display: grid; place-items: center;
+  background: var(--c-sale); color: #fff;
+  border-radius: 999px; font-size: 0.7rem; font-weight: 700; line-height: 1;
+}
+
+/* nav band */
+.band-nav { background: var(--c-nav, var(--c-surface)); color: var(--c-nav-ink, var(--c-ink)); border-top: 1px solid var(--c-line); }
+.navrow {
+  display: flex; align-items: center; gap: calc(24px * var(--sp));
+  min-height: 50px;
+}
+.cat-btn {
+  display: inline-flex; align-items: center; gap: 9px;
+  min-height: 40px; padding: 0 2px;
+  border: 0; border-radius: var(--radius);
+  background: none; color: var(--c-ink);
+  font-family: var(--font-body); font-weight: 600; font-size: 0.7rem;
+  letter-spacing: .12em; text-transform: uppercase; cursor: pointer;
+  white-space: nowrap;
+}
+.cat-btn:hover { color: var(--c-primary); }
+.cat-btn .icon { width: 16px; height: 16px; }
+.main-nav { display: flex; align-items: center; gap: calc(20px * var(--sp)); overflow-x: auto; scrollbar-width: none; min-width: 0; flex: 1 1 auto; }
+.main-nav::-webkit-scrollbar { display: none; }
+.main-nav a {
+  display: inline-flex; align-items: center; min-height: 44px;
+  font-size: var(--nav-size, .86rem); font-weight: var(--nav-weight, 600);
+  text-transform: var(--nav-case, none); letter-spacing: var(--nav-tracking, 0);
+  white-space: nowrap; opacity: .88;
+  border-bottom: 2px solid transparent;
+}
+.main-nav a:hover, .main-nav a.is-active { opacity: 1; color: var(--c-primary); border-bottom-color: var(--c-primary); }
+.nav-aside { margin-left: auto; font-size: .78rem; color: var(--c-ink); opacity: .88; white-space: nowrap; }
+
+/* ---------- 5. Hero — rotating banners plus stacked banners ---------- */
+.hero {
+  background: var(--c-hero-bg, var(--c-bg));
+  padding-block: calc(20px * var(--sp));
+}
+.hero-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--hero-side, 292px);
+  gap: calc(12px * var(--sp));
+  align-items: stretch;
+}
+.hero-main {
+  position: relative; min-width: 0; overflow: hidden;
+  border-radius: var(--hero-radius, var(--radius-lg));
+  background: var(--c-soft);
+  border: 1px solid var(--c-line);
+  box-shadow: var(--hero-shadow, none);
+}
+.slides {
+  display: flex; height: 100%;
+  transition: transform .55s cubic-bezier(.22, .61, .36, 1);
+  will-change: transform;
+}
+
+.slide {
+  flex: 0 0 100%; min-width: 0;
+  display: flex; align-items: center; gap: 16px;
+  position: relative; overflow: hidden;
+  min-height: var(--slide-h, 380px);
+  padding: calc(34px * var(--sp)) calc(36px * var(--sp)) calc(74px * var(--sp));
+  background: #24211c;
+  background: var(--c-slide, linear-gradient(115deg, var(--c-primary), var(--c-accent)));
+  color: var(--c-slide-ink, #fff);
+}
+.slide-copy { position: relative; z-index: 2; max-width: 56%; }
+.eyebrow {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 0.7rem; font-weight: 600; letter-spacing: .22em;
+  text-transform: uppercase; opacity: .78; margin-bottom: 14px;
+}
+.eyebrow::before { content: ""; width: 26px; height: 1px; background: currentColor; opacity: .55; }
+.slide h1, .slide h2 {
+  font-size: var(--hero-title, clamp(2rem, 3.1vw, 2.9rem));
+  font-weight: var(--head-weight, 400); line-height: 1.04; letter-spacing: -.02em;
+  margin-bottom: 14px;
+}
+.slide-sub { font-size: .92rem; line-height: 1.65; opacity: .76; margin-bottom: 24px; max-width: 34ch; }
+.slide-media {
+  position: absolute; top: 0; right: 0; bottom: 0; z-index: 1;
+  width: 46%;
+  display: grid; place-items: center;
+  background:
+    radial-gradient(52% 46% at 50% 42%, rgba(255, 255, 255, .18), rgba(255, 255, 255, 0) 72%),
+    linear-gradient(160deg, rgba(255, 255, 255, .05), rgba(0, 0, 0, .22));
+  border-left: 1px solid rgba(255, 255, 255, .14);
+}
+.slide-media::before {
+  content: ""; position: absolute; inset: 22px;
+  border: 1px solid rgba(255, 255, 255, .16);
+}
+
+.slide-b {
+  background: #332e26;
+  background: var(--c-slide-b, #332e26);
+  color: var(--c-slide-b-ink, var(--c-slide-ink, #fff));
+}
+.slide .btn-primary {
+  background: var(--c-on-slide-bg, var(--c-bg));
+  color: var(--c-on-slide-ink, var(--c-ink));
+  box-shadow: none;
+}
+.slide .btn-primary:hover { background: var(--c-on-slide-bg, var(--c-bg)); filter: brightness(.94); }
+.slide-b .btn-primary {
+  background: var(--c-on-slide-b-bg, var(--c-on-slide-bg, var(--c-bg)));
+  color: var(--c-on-slide-b-ink, var(--c-on-slide-ink, var(--c-ink)));
+}
+.slide-c {
+  background: var(--c-ink);
+  color: var(--c-bg, #fff);
+}
+.slide .btn { --btn-size: .84rem; }
+.slide .btn-ghost {
+  color: inherit;
+  border-color: rgba(255, 255, 255, .42);
+  background: rgba(255, 255, 255, .12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.slide .btn-ghost:hover {
+  color: inherit;
+  border-color: rgba(255, 255, 255, .7);
+  background: rgba(255, 255, 255, .2);
+}
+
+/* banner controls */
+.hero-ctl {
+  position: absolute; left: calc(36px * var(--sp)); bottom: calc(22px * var(--sp)); z-index: 5;
+  display: flex; align-items: center; gap: 2px;
+  padding: 3px; border-radius: 2px;
+  background: rgba(10, 14, 20, .3);
+  border: 1px solid rgba(255, 255, 255, .28);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.hero-arrow {
+  width: 36px; height: 36px; display: grid; place-items: center;
+  border: 0; border-radius: 50%; background: transparent; color: #fff; cursor: pointer;
+  transition: background .16s ease;
+}
+.hero-arrow:hover { background: rgba(255, 255, 255, .2); }
+.hero-arrow .icon { width: 18px; height: 18px; }
+.hero-dots { display: flex; align-items: center; }
+.hero-dot {
+  width: 32px; height: 36px; padding: 0; border: 0; background: transparent;
+  display: grid; place-items: center; cursor: pointer;
+}
+/* the dot grows from 6px to 18px; scaling a fixed 18px dot keeps the change on
+   the compositor instead of animating width and re-laying-out the control row */
+.hero-dot::before {
+  content: ""; width: 18px; height: 6px; border-radius: 999px;
+  background: rgba(255, 255, 255, .45);
+  transform: scaleX(.3333);
+  transition: transform .2s ease, background .2s ease;
+}
+.hero-dot[aria-current="true"]::before { transform: none; background: #fff; }
+
+/* stacked banners beside the slider */
+.hero-side { display: grid; gap: calc(12px * var(--sp)); grid-template-rows: 1fr 1fr; min-width: 0; }
+.side-banner {
+  position: relative; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: center; gap: 6px;
+  padding: calc(24px * var(--sp));
+  border-radius: var(--hero-radius, var(--radius-lg));
+  color: #fff;
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.side-banner:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--hero-shadow, 0 22px 46px -34px rgba(16, 24, 40, .6));
+}
+.side-banner-a { background: var(--c-soft); color: var(--c-ink); border: 1px solid var(--c-line); }
+.side-banner-b { background: var(--c-ink); }
+.side-banner strong { font-family: var(--font-head); font-weight: var(--head-weight, 400); letter-spacing: -.01em; }
+.side-eyebrow { font-size: 0.7rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; opacity: .78; }
+.side-banner strong { font-family: var(--font-head); font-size: var(--side-title, 1.02rem); line-height: 1.25; }
+.side-link { display: inline-flex; align-items: center; gap: 5px; font-size: .78rem; font-weight: 700; margin-top: 4px; }
+.side-link .icon { width: 14px; height: 14px; transition: transform .18s ease; }
+.side-banner:hover .side-link .icon { transform: translateX(3px); }
+
+/* ---------- 6. Sections ---------- */
+.section { padding-block: calc(40px * var(--sp)); scroll-margin-top: calc(var(--header-offset, 130px) + 12px); }
+.section-cats { padding-block: calc(30px * var(--sp)); }
+.section-head {
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: 14px; flex-wrap: wrap; margin-bottom: calc(20px * var(--sp));
+  border-top: 1px solid var(--c-line); padding-top: calc(16px * var(--sp));
+}
+.section-head h2 {
+  font-size: var(--section-title, 1.55rem);
+  font-weight: var(--head-weight, 400);
+  text-transform: var(--section-case, none);
+  letter-spacing: var(--section-tracking, -.015em);
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+.section-note { font-size: .82rem; color: var(--c-muted); }
+.link-more {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-size: 0.7rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--c-ink); min-height: 32px;
+  border-bottom: 1px solid var(--c-line); padding-bottom: 2px;
+}
+.link-more:hover { border-bottom-color: var(--c-ink); }
+.link-more .icon { width: 13px; height: 13px; }
+
+/* category strip */
+.cat-strip { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: calc(10px * var(--sp)); }
+.cat-tile {
+  display: grid; justify-items: center; gap: 10px;
+  padding: 12px 4px; border-radius: var(--radius);
+  text-align: center; font-size: 0.7rem; font-weight: 600;
+  letter-spacing: .1em; text-transform: uppercase;
+  border: 1px solid transparent;
+  transition: background .15s ease, border-color .15s ease, transform .18s ease;
+}
+.cat-tile:hover { background: var(--c-soft); border-color: var(--c-line); }
+.cat-ph {
+  width: 100%; aspect-ratio: 1; max-width: 96px;
+  border-radius: var(--cat-radius, 50%);
+  background:
+    radial-gradient(60% 50% at 46% 38%, rgba(255, 255, 255, .9), rgba(255, 255, 255, 0) 72%),
+    var(--c-soft);
+  border: 1px solid var(--c-line);
+}
+.cat-name { color: var(--c-ink); opacity: .8; line-height: 1.3; }
+
+/* grid + cards */
+.grid { display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); gap: calc(20px * var(--sp)); }
+
+.card {
+  display: flex; flex-direction: column;
+  background: var(--c-surface);
+  border-radius: var(--card-radius, var(--radius));
+  overflow: hidden;
+  min-width: 0;
+  transition: box-shadow .16s ease, transform .16s ease, border-color .16s ease;
+}
+.card:hover { box-shadow: var(--shadow-hover, var(--shadow)); }
+.card-media { display: block; position: relative; overflow: hidden; background: var(--c-soft); }
+.ph {
+  position: relative;
+  display: grid; place-items: center;
+  width: 100%; aspect-ratio: var(--img-ratio, 1/1);
+  background: var(--c-soft);
+  color: transparent;
+  transition: transform .5s cubic-bezier(.2, .6, .3, 1);
+}
+
+.card:hover .ph { transform: scale(1.03); }
+.ribbon {
+  position: absolute; top: 10px; left: 10px;
+  padding: 4px 9px; border-radius: var(--ribbon-radius, 2px);
+  background: var(--c-ink); color: var(--c-bg);
+  font-size: 0.7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+}
+.ribbon.badged { background: var(--c-sale); }
+.quick {
+  position: absolute; left: 10px; right: 10px; bottom: 10px;
+  min-height: 38px; border: 1px solid var(--c-line); border-radius: var(--radius);
+  background: rgba(255,255,255,.94); color: var(--c-ink);
+  font-size: 0.7rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; cursor: pointer;
+  opacity: 0; transform: translateY(6px);
+  transition: opacity .16s ease, transform .16s ease, background .16s ease, color .16s ease;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.card:hover .quick, .card:focus-within .quick { opacity: 1; transform: none; }
+.quick:hover { background: var(--c-primary); color: var(--c-primary-ink); }
+
+.card-body { display: flex; flex-direction: column; gap: 4px; padding: calc(14px * var(--sp)); }
+.card-brand {
+  font-size: 0.7rem; font-weight: 600; letter-spacing: .18em;
+  text-transform: uppercase; color: var(--c-muted);
+}
+.card-title { font-size: var(--card-title, .9rem); font-weight: var(--card-title-weight, 500); line-height: 1.45; font-family: var(--font-body); }
+.card-title a { display: block; min-height: 44px; }
+.card-title a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.card-meta { font-size: .72rem; color: var(--c-muted); }
+.card-price { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.card-price .now { font-size: var(--price-size, 1.02rem); font-weight: 600; color: var(--c-price, var(--c-ink)); }
+.card-price .was { font-size: .78rem; color: var(--c-muted); text-decoration: line-through; }
+.card-stock { font-size: .7rem; font-weight: 700; }
+.card-stock.in { color: #157347; }
+.card-stock.low { color: #b54708; }
+.card-stock.out { color: #b42318; }
+
+/* promotion row */
+.promo-row { display: grid; grid-template-columns: 2fr 1fr; gap: calc(14px * var(--sp)); }
+.promo {
+  display: flex; align-items: flex-end;
+  min-height: 190px; padding: calc(26px * var(--sp)); border-radius: var(--radius-lg);
+  background: var(--c-ink);
+  background-image:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, .045) 0 1px, transparent 1px 11px),
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, .028) 0 1px, transparent 1px 11px);
+  color: var(--c-bg);
+}
+.promo + .promo { background: var(--c-soft); color: var(--c-ink); border: 1px solid var(--c-line); }
+.promo-copy { display: grid; gap: 4px; }
+.promo-copy strong { font-family: var(--font-head); font-weight: var(--head-weight, 400); font-size: 1.5rem; line-height: 1.15; }
+.promo-copy small { font-size: .72rem; letter-spacing: .06em; opacity: .7; }
+
+/* brands */
+.brand-strip { display: flex; gap: calc(10px * var(--sp)); flex-wrap: wrap; }
+.brand-chip {
+  display: grid; place-items: center;
+  min-height: 64px; padding: 0 26px; flex: 1 1 130px;
+  border: 1px solid var(--c-line); border-radius: var(--radius);
+  background: transparent; color: var(--c-ink);
+  font-family: var(--font-head); font-weight: 400; letter-spacing: .02em;
+  font-size: 1rem; opacity: .8;
+  transition: opacity .16s ease, border-color .16s ease;
+}
+.brand-chip:hover { opacity: 1; border-color: var(--c-ink); }
+
+/* ---------- 7. Product detail ---------- */
+.breadcrumb {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+  margin-bottom: calc(18px * var(--sp));
+  font-size: 0.7rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--c-muted);
+}
+.breadcrumb a { min-height: 32px; display: inline-flex; align-items: center; }
+.breadcrumb a:hover { color: var(--c-ink); text-decoration: underline; text-underline-offset: 3px; }
+.breadcrumb span[aria-hidden] { opacity: .45; }
+.breadcrumb span[aria-current] { color: var(--c-ink); }
+.pdp { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: calc(32px * var(--sp)); align-items: start; }
+/* The tab strip scrolls horizontally, so its min-content width must not size the track. */
+.pdp > * { min-width: 0; }
+.pdp-gallery { min-width: 0; }
+.pdp-stage {
+  position: relative;
+  border-radius: var(--radius-lg); overflow: hidden;
+  border: 1px solid var(--c-line); background: var(--c-soft);
+}
+/* the sample card: name and weave, the way a fabric swatch is labelled */
+.plate-card {
+  position: absolute; left: calc(16px * var(--sp)); bottom: calc(16px * var(--sp)); z-index: 2;
+  display: grid; gap: 3px; max-width: calc(100% - 32px);
+  padding: 10px 14px; background: var(--c-surface); border: 1px solid var(--c-line);
+}
+.plate-name { font-family: var(--font-head); font-size: 1.05rem; line-height: 1.2; }
+.plate-detail { font-size: 0.7rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--c-muted); }
+.pdp-stage .ph {
+  aspect-ratio: var(--pdp-ratio, var(--img-ratio, 1/1));
+  font-size: 1rem; letter-spacing: .18em; text-transform: uppercase;
+}
+.pdp-thumbs { display: flex; gap: 8px; margin-top: 10px; }
+.thumb {
+  flex: 1 1 0; min-width: 44px; max-width: 68px; padding: 0; border: 1px solid var(--c-line);
+  border-radius: var(--radius); background: none; cursor: pointer; overflow: hidden;
+  min-height: 44px;
+}
+.thumb.is-active { border-color: var(--c-primary); box-shadow: 0 0 0 1px var(--c-primary); }
+.thumb .ph { font-size: 0; aspect-ratio: 1/1; }
+
+.pdp-buy { display: grid; gap: calc(12px * var(--sp)); align-content: start; }
+.pdp-title { font-size: var(--pdp-title, 2.15rem); font-weight: var(--head-weight, 400); line-height: 1.1; letter-spacing: -.02em; }
+.pdp-rating { font-size: .76rem; color: var(--c-muted); display: flex; align-items: center; gap: 8px; }
+.pdp-rating span { color: var(--c-muted); }
+.pdp-price { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
+.pdp-price .now { font-size: 1.85rem; font-weight: 600; color: var(--c-price, var(--c-ink)); }
+.pdp-price .was { color: var(--c-muted); text-decoration: line-through; font-size: .9rem; }
+.pdp-price .save {
+  font-size: .72rem; font-weight: 800; color: var(--c-sale);
+  background: var(--c-soft);
+  background: color-mix(in srgb, var(--c-sale) 12%, transparent);
+  padding: 2px 8px; border-radius: 999px;
+}
+.pdp-variants { display: grid; gap: calc(16px * var(--sp)); }
+.pdp-field + .pdp-field { margin-top: 0; }
+.field-label { display: block; font-size: 0.7rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--c-muted); margin-bottom: 9px; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip {
+  min-height: 42px; min-width: 46px; padding: 0 16px;
+  border: 1px solid var(--c-line); border-radius: var(--radius);
+  background: transparent; cursor: pointer; font-size: .8rem;
+  transition: border-color .15s ease, background .15s ease;
+}
+.chip:hover { border-color: var(--c-ink); }
+.chip.is-active { border-color: var(--c-ink); color: var(--c-ink); box-shadow: inset 0 0 0 1px var(--c-ink); font-weight: 600; }
+.qty { display: inline-flex; align-items: center; border: 1px solid var(--c-line); border-radius: var(--radius); overflow: hidden; }
+.qty button {
+  width: 44px; height: 44px; border: 0; background: var(--c-soft); cursor: pointer;
+  display: grid; place-items: center; transition: background .16s ease;
+}
+.qty button:hover { background: var(--c-band); background: color-mix(in srgb, var(--c-primary) 12%, var(--c-soft)); }
+.qty .icon { width: 16px; height: 16px; }
+.qty input {
+  width: 54px; height: 44px; border: 0; text-align: center; font: inherit;
+  background: var(--c-surface); color: var(--c-ink); -moz-appearance: textfield;
+}
+.qty input::-webkit-outer-spin-button, .qty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.pdp-cta { display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; }
+.pdp-facts { display: grid; gap: 8px; font-size: .78rem; color: var(--c-muted); padding-top: 12px; border-top: 1px solid var(--c-line); }
+.pdp-facts li::before { content: "—"; color: var(--c-muted); margin-right: 8px; }
+
+.pdp-detail { grid-column: 1 / -1; border-top: 1px solid var(--c-line); padding-top: calc(18px * var(--sp)); }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--c-line); margin-bottom: 14px; overflow-x: auto; }
+.tab {
+  min-height: 44px; padding: 0 16px; border: 0; background: none; cursor: pointer;
+  font-family: var(--font-body); font-weight: 600; font-size: 0.7rem;
+  letter-spacing: .12em; text-transform: uppercase; color: var(--c-muted);
+  border-bottom: 2px solid transparent; white-space: nowrap;
+}
+.tab[aria-selected="true"] { color: var(--c-ink); border-bottom-color: var(--c-ink); }
+.pdp-desc { font-size: .9rem; color: var(--c-muted); max-width: 78ch; }
+.tab-panel:focus-visible { outline-offset: 4px; }
+.spec-list { display: grid; gap: 0; max-width: 60ch; font-size: .86rem; }
+.spec-list > div { display: grid; grid-template-columns: 140px 1fr; gap: 12px; padding-block: 9px; border-bottom: 1px solid var(--c-line); }
+.spec-list dt { font-size: 0.7rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--c-muted); padding-top: 2px; }
+.spec-list dd { margin: 0; color: var(--c-ink); }
+.link-inline { color: var(--c-ink); text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- 8. Services + footer ---------- */
+.section-service { border-block: 1px solid var(--c-line); background: var(--c-bg); }
+.services { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.service { display: flex; align-items: center; gap: 14px; padding-right: 16px; }
+.service + .service { border-left: 1px solid var(--c-line); padding-left: 22px; }
+.service .icon { width: 24px; height: 24px; color: var(--c-ink); stroke-width: 1.2; }
+.service div { display: grid; gap: 2px; }
+.service strong { font-size: .7rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
+.service span { font-size: .74rem; color: var(--c-muted); }
+
+.site-footer { background: var(--c-footer-bg, var(--c-soft)); color: var(--c-footer-ink, var(--c-ink)); padding-top: calc(52px * var(--sp)); padding-bottom: 18px; }
+.footer-grid { display: grid; grid-template-columns: 1.8fr repeat(3, 1fr); gap: calc(32px * var(--sp)); padding-bottom: calc(40px * var(--sp)); }
+.footer-brand .logo-word { display: block; margin-bottom: 14px; font-size: 1.35rem; }
+.footer-note { font-size: .8rem; line-height: 1.7; color: inherit; opacity: .68; max-width: 34ch; }
+.footer-col { display: grid; gap: 4px; align-content: start; }
+.footer-col h2 { font-family: var(--font-body); font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: .18em; margin-bottom: 6px; opacity: .55; }
+.footer-col a { display: flex; align-items: center; font-size: .82rem; color: inherit; opacity: .68; min-height: 44px; }
+.footer-col a:hover { opacity: 1; text-decoration: underline; text-underline-offset: 3px; }
+.footer-bottom {
+  display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  border-top: 1px solid var(--c-line); padding-block: 20px; font-size: .7rem; letter-spacing: .03em; opacity: .62;
+}
+
+/* ============================================================
+   AXIS RULES — one independent block per axis value.
+   ============================================================ */
+
+/* ---------- 9. Axis: nav ---------- */
+[data-nav="single"] .band-utility { display: none; }
+
+[data-nav="double"] .band-nav { background: var(--c-soft); }
+
+[data-nav="stacked"] .site-header { position: relative; }
+[data-nav="stacked"] .masthead { flex-wrap: wrap; justify-content: center; row-gap: 10px; }
+[data-nav="stacked"] .logo { order: 1; flex: 0 0 100%; justify-content: center; }
+[data-nav="stacked"] .search { order: 2; flex: 1 1 100%; max-width: 720px; }
+[data-nav="stacked"] .actions { order: 3; flex: 0 0 100%; justify-content: center; }
+[data-nav="stacked"] .navrow { justify-content: center; }
+[data-nav="stacked"] .cat-btn { display: none; }
+[data-nav="stacked"] .main-nav { justify-content: center; flex-wrap: wrap; }
+
+[data-nav="rail"] .band-utility { display: none; }
+[data-nav="rail"] .band-nav {
+  order: -1;
+  background: var(--c-nav, var(--c-primary));
+  color: var(--c-nav-ink, #fff);
+  border-top: 0;
+}
+[data-nav="rail"] .cat-btn { background: var(--c-nav-ink, #fff); color: var(--c-nav, var(--c-primary)); border-color: transparent; }
+[data-nav="rail"] .main-nav a { opacity: .9; }
+[data-nav="rail"] .main-nav a:hover, [data-nav="rail"] .main-nav a.is-active { color: #fff; border-bottom-color: #fff; }
+[data-nav="rail"] .nav-aside { color: inherit; opacity: .8; }
+
+/* ---------- 10. Axis: search ---------- */
+[data-search="inline"] .search-cat { display: flex; }
+
+[data-search="pill-wide"] .search {
+  border-radius: 999px; border-color: transparent; padding: 3px;
+  box-shadow: 0 2px 10px rgba(16,24,40,.08);
+  background: var(--c-surface);
+  max-width: none;
+}
+[data-search="pill-wide"] .search input[type="search"] { padding-left: 18px; }
+[data-search="pill-wide"] .search-submit {
+  border-radius: 999px; min-width: 44px; padding: 0; width: 44px; height: 44px;
+}
+
+[data-search="boxed-cta"] .search {
+  border: 2px solid var(--c-primary); border-radius: var(--search-radius, var(--radius));
+  max-width: none;
+}
+[data-search="boxed-cta"] .search-submit {
+  background: var(--c-primary); color: var(--c-primary-ink);
+  text-transform: uppercase; letter-spacing: .04em; padding: 0 20px;
+}
+[data-search="boxed-cta"] .search-submit-text { display: inline; }
+[data-search="boxed-cta"] .search-submit .icon { display: none; }
+
+[data-search="underline"] .search {
+  border: 0; border-bottom: 2px solid var(--c-line); border-radius: 0;
+  background: transparent; max-width: none;
+}
+[data-search="underline"] .search:focus-within { border-bottom-color: var(--c-primary); box-shadow: none; }
+[data-search="underline"] .search-submit { background: none; color: var(--c-primary); padding: 0 6px; }
+
+/* ---------- 11. Axis: hero ---------- */
+[data-hero="full-bleed"] .hero { padding-block: 0; }
+[data-hero="full-bleed"] .hero-inner { max-width: none; padding-inline: 0; grid-template-columns: 1fr; }
+[data-hero="full-bleed"] .hero-side { display: none; }
+[data-hero="full-bleed"] .hero-main { border-radius: 0; box-shadow: none; }
+[data-hero="full-bleed"] .slide {
+  aspect-ratio: 3.4 / 1; min-height: 0;
+  padding-inline: max(24px, calc((100vw - var(--container)) / 2 + 24px));
+}
+[data-hero="full-bleed"] .slide-copy { max-width: 46%; }
+
+[data-hero="split"] .hero-inner { grid-template-columns: 1fr; }
+[data-hero="split"] .hero-side { display: none; }
+[data-hero="split"] .slide {
+  display: grid; grid-template-columns: 1fr 1fr; align-items: center;
+  min-height: var(--slide-h, 300px);
+}
+[data-hero="split"] .slide-copy { max-width: 100%; }
+[data-hero="split"] .slide-media {
+  position: relative; inset: auto; width: 100%; min-height: 200px;
+  border-left: 0; border-radius: var(--radius); opacity: .45;
+}
+[data-hero="split"] .slide { padding: calc(34px * var(--sp)) calc(34px * var(--sp)) calc(84px * var(--sp)); }
+
+/* ---------- 12. Axis: product card ---------- */
+[data-card="bordered"] .card { border: 1px solid var(--c-line); }
+[data-card="bordered"] .card:hover { border-color: var(--c-primary); border-color: color-mix(in srgb, var(--c-primary) 45%, var(--c-line)); }
+
+[data-card="borderless"] .card { background: transparent; }
+[data-card="borderless"] .card-media { border-radius: var(--radius); }
+[data-card="borderless"] .card-body { padding-inline: 2px; }
+
+[data-card="elevated"] .card { border: 0; box-shadow: var(--shadow); }
+[data-card="elevated"] .card:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }
+
+[data-card="overlay"] .card { position: relative; background: var(--c-ink); color: #fff; }
+[data-card="overlay"] .card-media { background: var(--c-soft); }
+[data-card="overlay"] .card-body {
+  position: absolute; inset: auto 0 0 0; z-index: 3;
+  background: linear-gradient(to top, rgba(8,10,14,.96) 34%, rgba(8,10,14,.82) 62%, rgba(8,10,14,.12) 100%);
+  color: #fff; padding-top: 64px;
+}
+[data-card="overlay"] .ph { background: var(--c-soft); }
+/* Scoped to .card: the product page's buy column also carries a .card-brand,
+   and unscoped these rules painted it white on the page background. */
+[data-card="overlay"] .card .card-title,
+[data-card="overlay"] .card .card-title a { color: #fff; }
+[data-card="overlay"] .card .card-brand { color: rgba(255,255,255,.85); }
+[data-card="overlay"] .card .card-meta { color: rgba(255,255,255,.7); }
+[data-card="overlay"] .card .card-price .now { color: #fff; }
+[data-card="overlay"] .card .card-price .was { color: rgba(255,255,255,.65); }
+[data-card="overlay"] .card .card-stock.in { color: #7ee2a8; }
+[data-card="overlay"] .card .card-stock.low { color: #fdd07a; }
+[data-card="overlay"] .card .card-stock.out { color: #ff9a8f; }
+[data-card="overlay"] .ribbon { z-index: 4; }
+[data-card="overlay"] .quick { bottom: auto; top: 8px; left: auto; right: 8px; min-width: 44px; padding: 0 12px; opacity: 1; transform: none; }
+
+/* ---------- 13. Axis: product page ---------- */
+[data-pdp="gallery-sticky"] .pdp-gallery { position: sticky; top: calc(var(--header-offset, 120px)); }
+
+[data-pdp="gallery-wide"] .pdp { grid-template-columns: 1fr 1fr; }
+[data-pdp="gallery-wide"] .pdp-gallery { grid-column: 1 / -1; }
+[data-pdp="gallery-wide"] .pdp-stage .ph { aspect-ratio: 16 / 7; }
+[data-pdp="gallery-wide"] .pdp-thumbs { justify-content: center; }
+
+/* ---------- 14. Axis: image shape ---------- */
+[data-ratio="square"] { --img-ratio: 1 / 1; }
+[data-ratio="portrait"] { --img-ratio: 4 / 5; }
+[data-ratio="book"] { --img-ratio: 2 / 3; }
+[data-ratio="landscape"] { --img-ratio: 4 / 3; }
+[data-ratio="wide"] { --img-ratio: 16 / 9; }
+
+/* ---------- 15. Axis: density ---------- */
+[data-density="compact"] { --sp: .78; }
+[data-density="regular"] { --sp: 1; }
+[data-density="airy"] { --sp: 1.32; }
+
+/* ---------- 16. Axis: columns ---------- */
+[data-cols="3"] { --cols: 3; }
+[data-cols="4"] { --cols: 4; }
+[data-cols="5"] { --cols: 5; }
+[data-cols="6"] { --cols: 6; }
+
+/* ---------- 17. Axis: nav — bottom bar ---------- */
+.bottom-nav { display: none; }
+
+[data-nav="bottom"] .band-utility,
+[data-nav="bottom"] .band-nav { display: none; }
+[data-nav="bottom"] .site-header { position: relative; }
+[data-nav="bottom"] body { padding-bottom: 66px; }
+[data-nav="bottom"] .bottom-nav {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+  position: fixed; inset: auto 0 0 0; z-index: 60;
+  background: var(--c-surface);
+  border-top: 1px solid var(--c-line);
+  box-shadow: 0 -2px 12px rgba(16, 24, 40, .08);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.bnav-item {
+  display: grid; justify-items: center; align-content: center; gap: 3px;
+  min-height: 56px; padding: 4px;
+  font-size: 0.7rem; font-weight: 600; color: var(--c-muted);
+  border-top: 2px solid transparent;
+}
+.bnav-item .icon { width: 20px; height: 20px; }
+.bnav-item:hover { color: var(--c-ink); }
+.bnav-item.is-active { color: var(--c-primary); border-top-color: var(--c-primary); }
+
+[data-nav="bottom"] .count { top: auto; bottom: 20px; right: auto; left: 50%; margin-left: 6px; }
+
+@media (min-width: 900px) {
+  [data-nav="bottom"] .bottom-nav {
+    max-width: 520px; margin-inline: auto;
+    border-radius: 14px 14px 0 0;
+    border: 1px solid var(--c-line); border-bottom: 0;
+  }
+}
+
+/* ---------- 18. Axis: search — extra styles ---------- */
+.band-search-top { display: none; background: var(--c-surface); border-bottom: 1px solid var(--c-line); }
+.band-search-top .container { padding-block: calc(10px * var(--sp)); }
+
+[data-search="top-bar"] .band-search-top { display: block; }
+[data-search="top-bar"] .masthead > .search { display: none; }
+[data-search="top-bar"] .search-top { max-width: none; }
+
+[data-search="inset-soft"] .search {
+  border-color: transparent; background: var(--c-soft); box-shadow: none;
+  border-radius: var(--radius);
+}
+[data-search="inset-soft"] .search input[type="search"] { background: transparent; }
+[data-search="inset-soft"] .search-cat { background: transparent; border-right-color: var(--c-line); }
+[data-search="inset-soft"] .search-submit { background: transparent; color: var(--c-primary); }
+
+[data-search="icon-expand"] .search {
+  flex: 0 0 auto; max-width: 44px; width: 44px;
+  border-color: transparent; background: transparent; overflow: hidden;
+  transition: max-width .2s ease, background .2s ease;
+}
+[data-search="icon-expand"] .search input[type="search"],
+[data-search="icon-expand"] .search-cat { display: none; }
+[data-search="icon-expand"] .search-submit { background: transparent; color: var(--c-ink); width: 44px; padding: 0; }
+[data-search="icon-expand"] .search.is-open {
+  flex: 1 1 auto; max-width: none; width: auto;
+  border-color: var(--c-line); background: var(--c-surface);
+}
+[data-search="icon-expand"] .search.is-open input[type="search"] { display: block; }
+[data-search="icon-expand"] .search.is-open .search-submit { background: var(--c-primary); color: var(--c-primary-ink); }
+
+/* ---------- 19. Axis: product card — extra styles ---------- */
+[data-card="list"] .card { flex-direction: row; align-items: stretch; }
+[data-card="list"] .card-media { flex: 0 0 36%; max-width: 36%; align-self: stretch; display: flex; }
+[data-card="list"] .card-media .ph { height: 100%; min-height: 96px; aspect-ratio: auto; }
+[data-card="list"] .card-body { justify-content: center; }
+[data-card="list"] .quick { left: 6px; right: 6px; bottom: 6px; font-size: .72rem; }
+
+[data-card="centered"] .card { background: var(--c-soft); }
+[data-card="centered"] .card-media { background: transparent; padding: calc(12px * var(--sp)); }
+[data-card="centered"] .card-media .ph { border-radius: var(--radius); }
+[data-card="centered"] .card-body { align-items: center; text-align: center; }
+[data-card="centered"] .card-price { justify-content: center; }
+
+[data-card="panel"] .card { background: var(--c-soft); padding: calc(10px * var(--sp)); }
+[data-card="panel"] .card-media { border-radius: var(--radius); }
+[data-card="panel"] .card-body { padding: calc(10px * var(--sp)) 2px 2px; }
+
+/* ---------- 20. Axis: product page — extra layouts ---------- */
+[data-pdp="gallery-right"] .pdp-gallery { order: 2; }
+
+[data-pdp="gallery-full"] .pdp { grid-template-columns: 1fr; }
+[data-pdp="gallery-full"] .pdp-gallery { grid-column: 1 / -1; }
+[data-pdp="gallery-full"] .pdp-stage .ph { aspect-ratio: 21 / 9; }
+[data-pdp="gallery-full"] .pdp-thumbs { justify-content: center; }
+[data-pdp="gallery-full"] .pdp-buy { grid-column: 1 / -1; max-width: 760px; margin-inline: auto; width: 100%; }
+
+[data-pdp="stacked-narrow"] .pdp { grid-template-columns: 1fr; max-width: 720px; margin-inline: auto; }
+[data-pdp="stacked-narrow"] .pdp-gallery,
+[data-pdp="stacked-narrow"] .pdp-buy { grid-column: 1 / -1; }
+[data-pdp="stacked-narrow"] .pdp-detail { border-top: 0; }
+
+/* ---------- 21. Product data, not a design axis ----------
+   A product may have size chips, colour chips, both, or neither (books,
+   gadgets, most food). All four cases render a complete product page.
+   The template decides this from the product, never from the look. */
+.pdp-stock-note { font-size: .86rem; color: var(--c-muted); }
+.pdp-stock-note strong { color: #157347; }
+[data-product="variable"] .pdp-stock-note,
+[data-product="size"] .pdp-stock-note,
+[data-product="colour"] .pdp-stock-note { display: none; }
+[data-product="simple"] .pdp-variants { display: none; }
+[data-product="size"] .pdp-field[data-option="colour"],
+[data-product="colour"] .pdp-field[data-option="size"] { display: none; }
+
+@media (max-width: 640px) {
+  [data-card="list"] .card-media { flex-basis: 42%; max-width: 42%; }
+  [data-card="list"] .card-title { font-size: .84rem; }
+  [data-card="centered"] .card-media { padding: 8px; }
+  [data-pdp="gallery-full"] .pdp-stage .ph { aspect-ratio: 4 / 3; }
+  [data-nav="bottom"] .bnav-item { font-size: 0.7rem; }
+}
+
+/* ---------- 22. Responsive ---------- */
+@media (max-width: 1180px) {
+  .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .cat-strip { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+
+@media (max-width: 980px) {
+  .main-nav { -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); }
+  .util-links { display: none; }
+  .nav-aside { display: none; }
+  .pdp { grid-template-columns: 1fr; }
+  [data-pdp="gallery-sticky"] .pdp-gallery { position: static; }
+  .promo-row { grid-template-columns: 1fr; }
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 860px) {
+  .action-label { display: inline; }
+  .masthead { flex-wrap: wrap; }
+  .search { order: 3; flex: 1 1 100%; max-width: none; margin-top: 4px; }
+  [data-nav="stacked"] .search { order: 2; }
+  .hero-inner { grid-template-columns: 1fr; }
+  .hero-side { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+  .slide-copy { max-width: 100%; }
+  [data-hero="full-bleed"] .slide { aspect-ratio: auto; min-height: 240px; }
+  [data-hero="split"] .slide { grid-template-columns: 1fr; }
+  [data-hero="split"] .slide-media { min-height: 150px; }
+  .services { grid-template-columns: 1fr; gap: 12px; }
+}
+
+@media (max-width: 640px) {
+  body { font-size: 14px; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .cat-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .cat-ph { max-width: 60px; }
+  .util { min-height: 30px; }
+  .util-note { font-size: .72rem; }
+  .navrow { gap: 12px; }
+  .cat-btn { padding: 0 10px; font-size: .8rem; }
+  .main-nav { gap: 14px; }
+  .action-label { display: none; }
+  .section { padding-block: calc(32px * var(--sp)); }
+  .masthead { padding-block: 10px; }
+  .navrow { min-height: 44px; }
+  .slide { padding: 26px 22px 80px; min-height: 300px; }
+  .slide-copy { max-width: 100%; }
+  .slide-media { display: none; }
+  .slide h1, .slide h2 { font-size: clamp(1.9rem, 8vw, 2.4rem); }
+  .hero-side { grid-template-columns: 1fr; }
+  .slide .btn { width: 100%; justify-content: space-between; padding: 0 20px; white-space: nowrap; }
+  .pdp-cta { grid-template-columns: 1fr; }
+  .footer-grid { grid-template-columns: 1fr; }
+  .quick { opacity: 1; transform: none; }
+  [data-card="overlay"] .card-body { padding-top: 30px; }
+  .brand-chip { flex: 1 1 45%; padding: 0 12px; min-height: 48px; }
+}
+
+@media (max-width: 380px) {
+  .cat-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .search-submit { min-width: 44px; padding: 0 10px; }
+  [data-search="boxed-cta"] .search-submit-text { display: none; }
+  [data-search="boxed-cta"] .search-submit .icon { display: block; }
+}
+
+/* ---------- 23. Polish ---------- */
+::selection { background: var(--c-band); background: color-mix(in srgb, var(--c-primary) 24%, transparent); }
+
+.site-header.is-stuck { box-shadow: 0 12px 32px -22px rgba(16, 24, 40, .55); }
+
+.card:hover { transform: translateY(-3px); }
+.cat-tile:hover { transform: translateY(-2px); }
+
+.ribbon.badged { background: var(--c-sale); color: #fff; }
+.pdp-price .save { color: var(--c-sale); color: color-mix(in srgb, var(--c-sale) 78%, #000); background: transparent; border: 1px solid var(--c-line); }
+
+.pdp-stage { box-shadow: none; }
+.search { box-shadow: none; }
+.site-footer { border-top: 1px solid var(--c-line); }
+
+.stars { display: inline-flex; gap: 2px; color: var(--c-accent); vertical-align: -1px; }
+.stars .icon { width: 14px; height: 14px; fill: none; stroke-width: 1.2; }
+.stars .is-filled { fill: currentColor; }
+
+/* ---------- 24. Accessibility preferences + print ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .card:hover .ph { transform: none; }
+}
+
+/* ---------- 25. Editorial layer ----------
+   Component patterns taken from MIT-licensed kits and re-implemented on this
+   theme's tokens: category tiles follow HyperUI marketing
+   blocks (MIT); the sticky buy bar follows the Storefront UI / HyperUI product
+   blocks (MIT); the quote band follows HyperUI's testimonial block. No Tailwind
+   and no runtime dependency — only the pattern. */
+
+/* campaign panel inside a banner */
+.slide-media { align-content: center; justify-items: center; }
+.slide-media::after {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background-image:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, .045) 0 1px, transparent 1px 11px),
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, .028) 0 1px, transparent 1px 11px),
+    radial-gradient(90% 80% at 70% 20%, rgba(255, 255, 255, .07), transparent 60%);
+}
+.slide-media .media-mark { position: relative; z-index: 1; }
+.slide-media .media-note { z-index: 1; }
+.media-mark {
+  font-family: var(--font-serif); font-weight: 400;
+  font-size: clamp(3.2rem, 5.4vw, 5.4rem); line-height: .9; letter-spacing: .02em;
+  color: transparent; -webkit-text-stroke: 1px rgba(255, 255, 255, .38);
+  text-stroke: 1px rgba(255, 255, 255, .38);
+}
+.media-note {
+  position: absolute; left: 26px; bottom: 24px;
+  font-size: 0.7rem; font-weight: 600; letter-spacing: .24em; text-transform: uppercase;
+  opacity: .6;
+}
+
+
+/* category index — four large labelled tiles */
+.cat-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(14px * var(--sp)); }
+.cat-tile {
+  position: relative; display: flex; flex-direction: column; align-items: flex-start;
+  justify-content: space-between; justify-items: start;
+  min-height: calc(112px * var(--sp)); padding: calc(20px * var(--sp));
+  border: 1px solid var(--c-line); border-radius: var(--radius);
+  background: var(--c-soft); color: var(--c-ink);
+  text-align: left; font-size: .9rem; letter-spacing: 0; text-transform: none;
+  overflow: hidden;
+}
+.cat-tile::after {
+  content: ""; position: absolute; inset: 0; z-index: 0;
+  background: linear-gradient(160deg, transparent 40%, rgba(28, 26, 22, .05));
+  opacity: 0; transition: opacity .2s ease;
+}
+.cat-tile:hover::after { opacity: 1; }
+.cat-tile > * { position: relative; z-index: 1; }
+.cat-index {
+  align-self: flex-start; font-size: 0.7rem; font-weight: 600;
+  letter-spacing: .2em; color: var(--c-muted);
+}
+.cat-name {
+  align-self: flex-start; margin-top: auto;
+  font-family: var(--font-head); font-size: calc(1.5rem * var(--sp));
+  font-weight: var(--head-weight, 400); letter-spacing: -.015em; line-height: 1.1;
+  opacity: 1;
+}
+.cat-arrow { position: absolute; right: calc(22px * var(--sp)); bottom: calc(22px * var(--sp)); width: 16px; height: 16px; opacity: 0; transform: translateX(-6px); transition: opacity .2s ease, transform .2s ease; }
+.cat-tile:hover .cat-arrow { opacity: 1; transform: none; }
+.cat-tile:hover { background: var(--c-band); border-color: var(--c-ink); }
+.cat-arrow { opacity: .3; }
+
+/* quote band */
+.quote-band {
+  border-block: 1px solid var(--c-line); background: var(--c-soft);
+  padding-block: calc(60px * var(--sp));
+}
+.quote-inner { display: grid; justify-items: center; text-align: center; gap: 20px; max-width: 860px; }
+.quote-mark { width: 22px; height: 22px; opacity: .3; }
+.quote-band blockquote {
+  margin: 0; font-family: var(--font-head); font-weight: var(--head-weight, 400);
+  font-size: clamp(1.4rem, 2.3vw, 2rem); line-height: 1.3; letter-spacing: -.015em;
+  text-wrap: balance;
+}
+.quote-by { font-size: 0.7rem; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: var(--c-muted); }
+
+/* Product plates are textile swatches, not empty boxes: a woven ground, the
+   item's archive number, and nothing else. It is the one visual language the
+   shop can own without photography, and it reads as a sample library rather
+   than a missing image. */
+.ph {
+  color: rgba(28, 26, 22, .5);
+  font-family: var(--font-body); font-size: 0.7rem; font-weight: 600;
+  letter-spacing: .22em; text-transform: uppercase;
+  place-items: end start; padding: calc(15px * var(--sp));
+  box-shadow: inset 0 0 0 1px rgba(28, 26, 22, .07), inset 0 -40px 60px -40px rgba(28, 26, 22, .10);
+  /* a cloth sheen: one soft light from the top left, one crease across */
+  --sheen:
+    radial-gradient(130% 110% at 16% 0%, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0) 58%),
+    linear-gradient(103deg, rgba(0, 0, 0, .045) 0 15%, rgba(255, 255, 255, .38) 24%, rgba(255, 255, 255, 0) 40%, rgba(0, 0, 0, .04) 60%, rgba(255, 255, 255, .2) 73%, rgba(0, 0, 0, .03) 100%);
+}
+.ph[data-tone] { background-image: var(--sheen); }
+.pdp-stage .ph { font-size: 0.7rem; color: rgba(28, 26, 22, .4); }
+.ph[data-tone="2"] { background-color: var(--c-band); }
+.ph[data-tone="3"] { background-color: var(--c-soft); box-shadow: inset 0 0 0 100vmax rgba(28, 26, 22, .02), inset 0 0 0 1px rgba(28, 26, 22, .06); }
+.ph[data-tone="4"] { background-color: var(--c-band); box-shadow: inset 0 0 0 100vmax rgba(28, 26, 22, .025), inset 0 0 0 1px rgba(28, 26, 22, .06); }
+.ph[data-tone="5"] { background-color: var(--c-soft); box-shadow: inset 0 0 0 100vmax rgba(28, 26, 22, .04), inset 0 0 0 1px rgba(28, 26, 22, .06); }
+.ph[data-tone="6"] { background-color: var(--c-band); box-shadow: inset 0 0 0 100vmax rgba(28, 26, 22, .045), inset 0 0 0 1px rgba(28, 26, 22, .06); }
+
+/* the weaves */
+.ph[data-weave="herringbone"] {
+  background-image: var(--sheen),
+    repeating-linear-gradient(45deg, rgba(28, 26, 22, .085) 0 1px, transparent 1px 9px),
+    repeating-linear-gradient(-45deg, rgba(28, 26, 22, .05) 0 1px, transparent 1px 9px);
+}
+.ph[data-weave="twill"] {
+  background-image: var(--sheen),
+    repeating-linear-gradient(112deg, rgba(28, 26, 22, .085) 0 2px, transparent 2px 8px);
+}
+.ph[data-weave="basket"] {
+  background-image: var(--sheen),
+    repeating-linear-gradient(0deg, rgba(28, 26, 22, .075) 0 3px, transparent 3px 9px),
+    repeating-linear-gradient(90deg, rgba(28, 26, 22, .05) 0 3px, transparent 3px 9px);
+}
+.ph[data-weave="pinstripe"] {
+  background-image: var(--sheen),
+    repeating-linear-gradient(90deg, rgba(28, 26, 22, .1) 0 1px, transparent 1px 13px);
+}
+.ph[data-weave="check"] {
+  background-image: var(--sheen),
+    repeating-linear-gradient(0deg, rgba(28, 26, 22, .065) 0 1px, transparent 1px 17px),
+    repeating-linear-gradient(90deg, rgba(28, 26, 22, .065) 0 1px, transparent 1px 17px);
+}
+
+@media (max-width: 980px) {
+  .cat-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .cat-strip { grid-template-columns: 1fr; gap: 10px; }
+  .cat-tile { min-height: 92px; padding: 18px; }
+}
+
+/* ---------- 26. Final art direction pass ---------- */
+
+/* the quote becomes a dark interlude — the only inverted band on the page */
+.quote-band {
+  background: var(--c-ink); color: var(--c-bg);
+  border-block: 0; padding-block: calc(82px * var(--sp));
+}
+.quote-mark { color: var(--c-accent); opacity: .9; }
+.quote-by { color: inherit; opacity: .55; }
+
+/* category index: reads like a contents page, not a card grid */
+.cat-strip {
+  gap: 0; grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid var(--c-line);
+}
+.cat-tile {
+  min-height: calc(104px * var(--sp)); padding: calc(18px * var(--sp)) calc(6px * var(--sp));
+  background: transparent; border: 0; border-bottom: 1px solid var(--c-line);
+  border-radius: 0;
+}
+.cat-tile::after { display: none; }
+.cat-tile:hover { background: transparent; border-bottom-color: var(--c-ink); }
+.cat-name { font-size: calc(1.72rem * var(--sp)); }
+.cat-arrow { right: calc(6px * var(--sp)); bottom: calc(20px * var(--sp)); opacity: .35; }
+
+/* featured piece — the asymmetric breath between the grids */
+.feature {
+  display: grid; grid-template-columns: .96fr 1.04fr;
+  gap: clamp(30px, 5vw, 76px); align-items: center;
+}
+.feature-media {
+  position: relative; display: block;
+  border: 1px solid var(--c-line);
+}
+.feature-media .ph { background-color: var(--c-soft); aspect-ratio: var(--img-ratio, 4 / 5); place-items: start start; padding-bottom: calc(56px * var(--sp)); }
+.feature-media:hover .ph { transform: scale(1.015); }
+.feature-tag {
+  position: absolute; left: 0; bottom: 0;
+  padding: 9px 14px; background: var(--c-surface); border-top: 1px solid var(--c-line); border-right: 1px solid var(--c-line);
+  font-size: 0.7rem; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--c-muted);
+}
+.feature-copy { display: grid; gap: 16px; align-content: center; max-width: 46ch; }
+.kicker {
+  display: flex; align-items: center; gap: 12px;
+  font-size: 0.7rem; font-weight: 600; letter-spacing: .22em; text-transform: uppercase;
+  color: var(--c-muted);
+}
+.kicker::before { content: ""; width: 28px; height: 1px; background: var(--c-accent); }
+.feature-copy h2 { font-size: clamp(1.9rem, 3vw, 2.8rem); letter-spacing: -.025em; line-height: 1.06; }
+.feature-lead { color: var(--c-muted); line-height: 1.75; max-width: 40ch; }
+.feature-price { font-size: 1.5rem; font-weight: 600; font-variant-numeric: tabular-nums; display: flex; align-items: baseline; gap: 10px; }
+.feature-was { font-size: .9rem; font-weight: 400; color: var(--c-muted); text-decoration: line-through; }
+.feature-actions { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; margin-top: 4px; }
+.feature-note { font-size: 0.7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--c-muted); }
+
+/* oversized signature at the foot of the page */
+.footer-word {
+  margin: 30px 0 0; padding-inline: calc(16px * var(--sp));
+  font-family: var(--font-serif); font-weight: 400;
+  font-size: clamp(3.2rem, 10.5vw, 8.6rem); line-height: 1; letter-spacing: .01em;
+  text-align: center; white-space: nowrap;
+  padding-bottom: 14px; opacity: .11;
+}
+
+@media (max-width: 980px) {
+  .feature { grid-template-columns: 1fr; }
+  .cat-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .quote-band { padding-block: calc(56px * var(--sp)); }
+  .cat-strip { grid-template-columns: 1fr; }
+  .cat-tile { min-height: 84px; }
+  .feature-copy { max-width: none; }
+  .footer-word { font-size: clamp(3.4rem, 19vw, 5rem); }
+}
+
+/* ---------- 27. Local commerce details ----------
+   The parts a Bangladeshi buyer looks for before paying: the payment
+   methods, what delivery costs to their district, the size chart, what
+   other buyers said, and how to find the parcel afterwards. Every block
+   is optional in the admin, so the layout holds with any of them off. */
+
+/* rating line on the product card */
+.card-rate {
+  display: flex; align-items: center; gap: 4px;
+  font-size: 0.7rem; font-variant-numeric: tabular-nums; color: var(--c-ink);
+}
+.card-rate .icon { width: 11px; height: 11px; fill: currentColor; stroke: none; color: var(--c-accent); }
+.card-rate span { color: var(--c-muted); font-size: 0.7rem; }
+[data-card="overlay"] .card-rate { color: rgba(255, 255, 255, .9); }
+[data-card="overlay"] .card-rate span { color: rgba(255, 255, 255, .62); }
+[data-card="centered"] .card-rate { justify-content: center; }
+
+/* delivery check on the product page */
+.pdp-deliver {
+  display: grid; gap: 6px;
+  padding: 12px 14px; border: 1px solid var(--c-line); border-radius: var(--radius);
+  background: var(--c-soft);
+}
+.deliver-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.deliver-head .field-label { margin-bottom: 0; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+.deliver-select {
+  min-height: 40px; max-width: 62%; padding: 0 34px 0 10px;
+  border: 1px solid var(--c-line); border-radius: var(--radius);
+  background: var(--c-surface); color: var(--c-ink);
+  font: inherit; font-size: .8rem;
+  appearance: none; -webkit-appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: calc(100% - 16px) 18px, calc(100% - 11px) 18px;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  text-overflow: ellipsis;
+}
+.deliver-note, .deliver-free { font-size: .74rem; color: var(--c-muted); line-height: 1.5; }
+.deliver-note strong { color: var(--c-ink); font-weight: 600; }
+.deliver-note strong.is-free { color: #157347; }
+
+/* payment marks — wordmarks, never a copied logo file */
+.pay-marks { display: flex; flex-wrap: wrap; gap: 6px; }
+.pay-mark {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 26px; padding: 0 9px;
+  border: 1px solid var(--c-line); border-radius: 2px;
+  background: var(--c-surface); color: var(--c-muted);
+  font-size: 0.7rem; font-weight: 600; letter-spacing: .06em;
+}
+.pay-mark::before { content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--c-accent); }
+.pay-mark:last-child::before { background: var(--c-ink); opacity: .45; }
+.pdp-help { font-size: .72rem; line-height: 1.65; color: var(--c-muted); }
+.pdp-help a { color: var(--c-ink); text-decoration: underline; text-underline-offset: 3px; }
+
+/* quick add must be visible on touch, where there is no hover to reveal it.
+   On a phone it becomes a round button rather than a bar across the cloth. */
+@media (hover: none), (max-width: 640px) {
+  .quick {
+    opacity: 1; transform: none;
+    left: auto; right: 10px; bottom: 10px; width: 44px; min-height: 44px; padding: 0;
+    border-radius: 50%; font-size: 0; line-height: 0;
+  }
+  .quick::before { content: "+"; font-size: 20px; line-height: 1; font-weight: 400; letter-spacing: 0; }
+}
+.hero-pause .icon { width: 12px; height: 12px; }
+
+/* touch targets: every interactive control reaches 44px of hit area, even
+   when its visual mark is deliberately smaller (dots, text links, the guide). */
+.logo { min-height: 44px; }
+.cat-btn { min-height: 44px; }
+.link-more { display: inline-flex; align-items: center; min-height: 44px; }
+.hero-arrow { min-width: 44px; min-height: 44px; }
+.hero-dot { min-height: 44px; }
+.quick { min-height: 44px; }
+.chip { min-height: 44px; }
+.deliver-select { min-height: 44px; }
+
+/* size guide */
+.field-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 9px; }
+.field-row .field-label { margin-bottom: 0; }
+.size-guide {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0; margin-block: -9px;
+  border: 0; background: none; cursor: pointer;
+  font-size: 0.7rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--c-ink); text-decoration: underline; text-underline-offset: 3px;
+}
+.size-guide .icon { width: 12px; height: 12px; stroke-width: 1.6; opacity: .65; }
+.size-dialog {
+  width: min(560px, calc(100% - 32px)); max-height: calc(100dvh - 48px);
+  padding: 0; border: 1px solid var(--c-line); border-radius: var(--radius);
+  background: var(--c-surface); color: var(--c-ink);
+}
+.size-dialog::backdrop { background: rgba(20, 18, 15, .48); }
+.size-dialog-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 16px 18px; border-bottom: 1px solid var(--c-line);
+}
+.size-dialog-head h2 { font-size: 1.3rem; }
+.dialog-close {
+  min-height: 44px; padding: 0 4px; border: 0; background: none; cursor: pointer;
+  font-size: 0.7rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase;
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.size-table { width: 100%; border-collapse: collapse; font-size: .82rem; font-variant-numeric: tabular-nums; }
+.size-table th, .size-table td { text-align: left; padding: 10px 18px; border-bottom: 1px solid var(--c-line); }
+.size-table thead th {
+  font-size: 0.7rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--c-muted);
+}
+.size-table tbody th { font-weight: 600; }
+.size-note { padding: 14px 18px 18px; font-size: .7rem; line-height: 1.6; color: var(--c-muted); }
+
+/* reviews */
+.reviews {
+  display: grid; grid-template-columns: .78fr 1.22fr;
+  gap: clamp(24px, 4vw, 64px);
+  margin-top: calc(40px * var(--sp)); padding-top: calc(28px * var(--sp));
+  border-top: 1px solid var(--c-line); scroll-margin-top: 140px;
+}
+.reviews-summary { display: grid; gap: 8px; align-content: start; }
+.reviews-summary h2 { font-size: 1.1rem; letter-spacing: -.01em; }
+.reviews-score {
+  font-family: var(--font-head); font-size: 3.1rem; line-height: 1;
+  font-variant-numeric: tabular-nums; letter-spacing: -.03em;
+}
+.reviews-score span { font-size: 1rem; color: var(--c-muted); letter-spacing: 0; margin-left: 2px; }
+.reviews-total { font-size: 0.7rem; letter-spacing: .04em; color: var(--c-muted); }
+.review-bars { display: grid; gap: 7px; margin-top: 8px; max-width: 260px; }
+.review-bars li {
+  display: grid; grid-template-columns: 10px 1fr 20px; gap: 8px; align-items: center;
+  font-size: 0.7rem; color: var(--c-muted); font-variant-numeric: tabular-nums;
+}
+.review-bar { height: 3px; background: var(--c-band); overflow: hidden; }
+.review-bar i { display: block; height: 100%; width: var(--w, 0%); background: var(--c-ink); }
+.reviews-list { display: grid; gap: 18px; }
+.review { display: grid; gap: 6px; padding-bottom: 16px; border-bottom: 1px solid var(--c-line); }
+.review:last-child { border-bottom: 0; padding-bottom: 0; }
+.review-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: .74rem; }
+.review-name { font-weight: 600; }
+.review-verified {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 0.7rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
+  color: #157347; border: 1px solid currentColor; padding: 2px 6px;
+}
+.review-verified .icon { width: 11px; height: 11px; stroke-width: 2; }
+.review-head time { margin-left: auto; font-size: 0.7rem; color: var(--c-muted); }
+.review-body { font-size: .86rem; line-height: 1.7; color: var(--c-muted); max-width: 62ch; }
+.review-variant { font-size: 0.7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--c-muted); }
+
+/* related products sit inside the product section, so drop the outer rhythm */
+.section-related { padding-block: 0; margin-top: calc(44px * var(--sp)); }
+
+/* guest order tracking */
+.track-band {
+  border-top: 1px solid var(--c-line); background: var(--c-soft);
+  padding-block: calc(44px * var(--sp));
+}
+.track-inner { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(20px, 4vw, 64px); align-items: center; }
+.track-mark {
+  display: grid; place-items: center; width: 46px; height: 46px; margin-bottom: 14px;
+  border: 1px solid var(--c-line); border-radius: var(--radius); background: var(--c-surface);
+}
+.track-mark .icon { width: 20px; height: 20px; stroke-width: 1.3; }
+.track-copy h2 { font-size: clamp(1.6rem, 2.6vw, 2.2rem); margin-top: 10px; letter-spacing: -.02em; }
+.track-lead { margin-top: 8px; font-size: .86rem; line-height: 1.7; color: var(--c-muted); max-width: 40ch; }
+.track-form { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: start; }
+.track-form input {
+  min-height: 50px; width: 100%; padding: 0 14px;
+  border: 1px solid var(--c-line); border-radius: var(--radius);
+  background: var(--c-surface); color: var(--c-ink); font: inherit; font-size: .92rem;
+}
+.track-form input::placeholder { color: var(--c-muted); opacity: .8; }
+.track-form .btn { min-height: 50px; }
+.track-hint { grid-column: 1 / -1; font-size: .7rem; line-height: 1.6; color: var(--c-muted); }
+.track-hint a { color: var(--c-ink); text-decoration: underline; text-underline-offset: 3px; }
+
+/* footer: contact and payment row */
+.footer-contact { margin-top: 12px; font-size: .78rem; opacity: .78; }
+.footer-contact a { text-decoration: underline; text-underline-offset: 3px; }
+.footer-pay {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  padding-block: 18px; border-top: 1px solid var(--c-line);
+}
+.pay-label { display: inline-flex; align-items: center; gap: 6px; font-size: 0.7rem; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; opacity: .55; }
+.pay-label .icon { width: 12px; height: 12px; }
+.footer-pay .pay-mark { background: transparent; border-color: currentColor; color: inherit; opacity: .7; }
+.footer-pay .pay-mark::before { background: currentColor; }
+
+@media (max-width: 900px) {
+  .reviews { grid-template-columns: 1fr; gap: 22px; }
+  .track-inner { grid-template-columns: 1fr; gap: 18px; }
+}
+@media (max-width: 640px) {
+  .reviews-score { font-size: 2.6rem; }
+  /* four methods on one line, cash on delivery as its own full-width row */
+  .pay-mark:last-child { flex: 1 1 100%; justify-content: center; }
+  .track-form { grid-template-columns: 1fr; }
+  .track-form .btn { width: 100%; }
+  .deliver-select { max-width: 58%; }
+  .footer-pay { gap: 10px; }
+}
+
+/* ---------- 28. The shop owns the page ----------
+   The appearance panel is an admin surface, not part of the shop. It lives in
+   a sheet behind a small pill, so a first look at the site is the site. */
+
+/* type: a clearer jump between section titles and body copy */
+.section-head h2 { font-size: clamp(1.5rem, 2.1vw, 1.95rem); letter-spacing: -.028em; }
+.card-title { font-size: .95rem; line-height: 1.4; letter-spacing: -.005em; }
+.pdp-title { font-size: clamp(2rem, 3vw, 2.6rem); }
+.feature-copy h2 { line-height: 1.02; }
+
+@media (max-width: 900px) {
+  /* a round button, not a pill: it sits over the page on a phone */
+}
+
+/* on a narrow phone the category segment leaves the field too small to read.
+   Higher specificity than the search-axis rule that sets it to flex. */
+@media (max-width: 520px) {
+  .masthead .search .search-cat { display: none; }
+  .masthead .search input[type="search"] { padding-left: 14px; }
+}
+
+/* phone masthead: brand and actions on one line, the field on its own */
+@media (max-width: 640px) {
+  .masthead { flex-wrap: wrap; row-gap: 10px; }
+  .logo { order: 1; }
+  .actions { order: 2; margin-left: auto; }
+  .masthead .search { order: 3; flex: 1 1 100%; max-width: none; }
+}
+
+@media (forced-colors: active) {
+  .ribbon, .count, .pay-mark, .review-verified { border: 1px solid CanvasText; }
+  .review-bar { border: 1px solid CanvasText; height: 6px; }
+}
+
+/* ---------- 28. Craft pass ----------
+   The hero panel is a labelled cloth sample, the section heads carry a line of
+   copy, the categories show a swatch and a count, the product stage shows a
+   magnified weave, and the footer opens with the studio letter. */
+
+.slide-media {
+  display: block; padding: 0;
+  background-color: #e3d0ad;
+  background-image:
+    repeating-linear-gradient(112deg, rgba(28, 26, 22, .07) 0 1px, transparent 1px 8px),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .22) 0 1px, transparent 1px 4px),
+    radial-gradient(80% 70% at 22% 8%, rgba(255, 255, 255, .45), transparent 62%);
+  border-left: 1px solid rgba(28, 26, 22, .16);
+}
+.slide-media::before { inset: 0; border: 0; }
+.slide-media::after { background-image: none; }
+
+.media-swatch {
+  position: absolute; inset: 15% 12% 27% 16%;
+  background-color: #c8baa0;
+  background-image:
+    radial-gradient(120% 100% at 14% 0%, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 60%),
+    linear-gradient(102deg, rgba(0, 0, 0, .05) 0 16%, rgba(255, 255, 255, .34) 25%, rgba(255, 255, 255, 0) 42%, rgba(0, 0, 0, .045) 62%, rgba(255, 255, 255, .18) 74%, rgba(0, 0, 0, .03) 100%),
+    repeating-linear-gradient(112deg, rgba(28, 26, 22, .14) 0 2px, transparent 2px 9px);
+  box-shadow: 0 34px 62px -34px rgba(0, 0, 0, .8), inset 0 0 0 1px rgba(255, 255, 255, .22);
+}
+.media-swatch[data-weave="basket"] {
+  background-image:
+    radial-gradient(120% 100% at 14% 0%, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 60%),
+    linear-gradient(102deg, rgba(0, 0, 0, .05) 0 16%, rgba(255, 255, 255, .32) 25%, rgba(255, 255, 255, 0) 42%, rgba(0, 0, 0, .04) 62%, rgba(255, 255, 255, .16) 74%, rgba(0, 0, 0, .03) 100%),
+    repeating-linear-gradient(0deg, rgba(28, 26, 22, .13) 0 3px, transparent 3px 9px),
+    repeating-linear-gradient(90deg, rgba(28, 26, 22, .09) 0 3px, transparent 3px 9px);
+}
+.media-swatch[data-weave="pinstripe"] {
+  background-color: #cfc3ab;
+  background-image:
+    radial-gradient(120% 100% at 14% 0%, rgba(255, 255, 255, .48), rgba(255, 255, 255, 0) 60%),
+    repeating-linear-gradient(90deg, rgba(28, 26, 22, .18) 0 1px, transparent 1px 13px);
+}
+.media-caption {
+  position: absolute; left: 16%; bottom: 15%; z-index: 3;
+  display: grid; gap: 4px; padding: 10px 14px;
+  background: #1c1a16; color: #f6f1e7;
+  border: 1px solid rgba(255, 255, 255, .16);
+  box-shadow: 0 20px 36px -28px rgba(0, 0, 0, .9);
+  font-family: var(--font-head); font-size: 1rem; line-height: 1.15;
+}
+.media-caption em {
+  font-style: normal; font-family: var(--font-body);
+  font-size: 0.7rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase;
+  color: rgba(246, 241, 231, .74);
+}
+.media-index {
+  position: absolute; right: 12%; top: 15%; z-index: 3;
+  writing-mode: vertical-rl;
+  font-size: 0.7rem; font-weight: 600; letter-spacing: .26em; text-transform: uppercase;
+  color: rgba(255, 255, 255, .7);
+}
+.media-mark, .media-note { display: none; }
+
+.slide-copy { max-width: 53%; }
+.slide h1, .slide h2 { letter-spacing: -.032em; text-wrap: balance; }
+.slide-sub { max-width: 32ch; opacity: .82; }
+
+/* section heads carry one line of copy, so a section reads as an edit */
+.section-head { align-items: end; }
+.head-copy { display: grid; gap: 7px; min-width: 0; }
+.section-sub { font-size: .78rem; line-height: 1.6; color: var(--c-muted); max-width: 50ch; }
+
+/* category: a swatch and a count, like a contents page with samples */
+.cat-tile .cat-swatch {
+  position: absolute; top: calc(16px * var(--sp)); right: calc(6px * var(--sp));
+  width: calc(54px * var(--sp)); height: calc(54px * var(--sp));
+  background-color: var(--c-soft);
+  background-image:
+    radial-gradient(120% 100% at 14% 0%, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 60%),
+    repeating-linear-gradient(112deg, rgba(28, 26, 22, .12) 0 1px, transparent 1px 7px);
+  box-shadow: inset 0 0 0 1px rgba(28, 26, 22, .14);
+}
+.cat-tile .cat-swatch[data-weave="herringbone"] {
+  background-image:
+    radial-gradient(120% 100% at 14% 0%, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 60%),
+    repeating-linear-gradient(45deg, rgba(28, 26, 22, .12) 0 1px, transparent 1px 6px),
+    repeating-linear-gradient(-45deg, rgba(28, 26, 22, .08) 0 1px, transparent 1px 6px);
+}
+.cat-tile .cat-swatch[data-weave="basket"] {
+  background-image:
+    radial-gradient(120% 100% at 14% 0%, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 60%),
+    repeating-linear-gradient(0deg, rgba(28, 26, 22, .11) 0 2px, transparent 2px 7px),
+    repeating-linear-gradient(90deg, rgba(28, 26, 22, .08) 0 2px, transparent 2px 7px);
+}
+.cat-tile .cat-swatch[data-weave="check"] {
+  background-image:
+    radial-gradient(120% 100% at 14% 0%, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 60%),
+    repeating-linear-gradient(0deg, rgba(28, 26, 22, .1) 0 1px, transparent 1px 12px),
+    repeating-linear-gradient(90deg, rgba(28, 26, 22, .1) 0 1px, transparent 1px 12px);
+}
+.cat-count {
+  margin-top: 2px; font-size: 0.7rem; font-weight: 600;
+  letter-spacing: .18em; text-transform: uppercase; color: var(--c-muted);
+}
+
+/* product stage: a magnified weave, and the cloth's spec under the thumbs */
+.pdp-stage .stage-zoom {
+  position: absolute; right: calc(14px * var(--sp)); top: calc(14px * var(--sp)); z-index: 3;
+  display: grid; gap: 5px; justify-items: end;
+}
+.pdp-stage .stage-zoom .ph {
+  width: calc(86px * var(--sp)); height: calc(86px * var(--sp));
+  aspect-ratio: 1 / 1; padding: 0; font-size: 0; place-items: center;
+  box-shadow: inset 0 0 0 1px rgba(28, 26, 22, .2), 0 16px 28px -22px rgba(0, 0, 0, .8);
+}
+.pdp-spec {
+  display: flex; flex-wrap: wrap; margin-top: 12px; padding-top: 10px;
+  border-top: 1px solid var(--c-line);
+  font-size: 0.7rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase;
+  color: var(--c-muted);
+}
+.pdp-spec li { display: inline-flex; align-items: center; }
+.pdp-spec li + li {
+  border-left: 1px solid var(--c-line); margin-left: 12px; padding-left: 12px;
+}
+
+/* footer: the studio letter, then the sitemap */
+.footer-signup {
+  display: grid; grid-template-columns: 1fr minmax(0, 420px);
+  gap: 24px; align-items: end;
+  padding-bottom: calc(34px * var(--sp)); margin-bottom: calc(34px * var(--sp));
+  border-bottom: 1px solid var(--c-line);
+}
+.footer-signup h2 { font-size: clamp(1.5rem, 2.6vw, 2.05rem); letter-spacing: -.025em; line-height: 1.1; }
+.footer-signup .kicker { margin-bottom: 8px; color: var(--c-footer-ink, var(--c-ink)); }
+.signup-form { display: flex; gap: 8px; }
+.signup-form input {
+  flex: 1 1 auto; min-width: 0; min-height: 48px; padding: 0 14px;
+  border: 1px solid var(--c-line); border-radius: var(--radius);
+  background: var(--c-surface); color: var(--c-ink); font: inherit; font-size: .84rem;
+}
+.signup-form input::placeholder { color: var(--c-muted); opacity: 1; }
+.signup-form input:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 1px; }
+.signup-form .btn { min-height: 48px; }
+.footer-address { margin-top: 12px; font-size: .76rem; line-height: 1.65; opacity: .62; }
+
+@media (max-width: 860px) {
+  .footer-signup { grid-template-columns: 1fr; align-items: start; }
+  .signup-form { flex-wrap: wrap; }
+  .signup-form input { flex: 1 1 100%; }
+}
+@media (max-width: 760px) {
+  .media-swatch { inset: 12% 12% 30% 14%; }
+  .slide-copy { max-width: 100%; }
+}
+
+/* ---------- 29. Craft pass corrections ---------- */
+
+/* the vertical sample label sat on the cloth: give the sample its margin back */
+.media-swatch { inset: 15% 21% 27% 16%; }
+.media-index { right: 8%; top: 15%; }
+@media (max-width: 760px) { .media-swatch { inset: 12% 20% 30% 14%; } }
+
+/* the category arrow belongs to the name, not to the count beneath it */
+.cat-arrow { bottom: calc(56px * var(--sp)); opacity: 0; }
+.cat-tile:hover .cat-arrow, .cat-tile:focus-visible .cat-arrow { opacity: .5; transform: none; }
+@media (max-width: 640px) {
+  .cat-arrow { bottom: calc(48px * var(--sp)); }
+  .cat-tile .cat-swatch { width: 42px; height: 42px; top: 14px; }
+}
+
+/* the footer's button was ink on ink */
+.footer-signup .btn-primary { background: var(--c-bg); color: var(--c-ink); }
+.footer-signup .btn-primary:hover { background: var(--c-bg); filter: brightness(.94); }
+
+/* plate captions read on cloth, not just on paper */
+.ph { color: rgba(28, 26, 22, .72); }
+
+/* ---------- 30. Mobile banner: the sample becomes a band above the copy ---------- */
+@media (max-width: 760px) {
+  .slide {
+    display: block; min-height: 0;
+    padding: 0;
+  }
+  .slide-media {
+    position: relative; inset: auto; width: 100%; height: 176px;
+    display: block;
+    border-left: 0; border-bottom: 1px solid rgba(255, 255, 255, .16);
+  }
+  .media-swatch { inset: 16px; }
+  .media-caption {
+    left: 26px; bottom: 16px; padding: 8px 12px; font-size: .9rem;
+  }
+  .media-caption em { font-size: 0.7rem; }
+  .media-index { right: 12px; top: 12px; }
+  .slide-copy { max-width: none; padding: 24px 22px 78px; }
+  .hero-ctl { left: 22px; bottom: 18px; }
+  .slide-sub { max-width: none; }
+}
+
+/* the band belongs above the copy; the controls stay at the foot of the slide */
+@media (max-width: 760px) {
+  .slide { display: flex; flex-direction: column; }
+  .slide-media { order: -1; }
+  .media-swatch { inset: 16px 46px 16px 16px; }
+  .media-index { right: 8px; top: 10px; }
+  .media-caption { left: 26px; bottom: 14px; }
+}
+
+/* ---------- 31. Quick add sits beside the plate caption, not over it ---------- */
+.quick {
+  left: auto; right: 10px; right: calc(10px * var(--sp));
+  width: auto; min-width: 118px; padding: 0 16px;
+}
+@media (hover: none), (max-width: 640px) {
+  .quick { width: 44px; min-width: 0; padding: 0; }
+}
+
+/* ---------- 32. The detail inset is a magnified weave, and the spec strip fits ---------- */
+.pdp-stage .stage-zoom .ph {
+  background-size: 210% 210%;
+  box-shadow: inset 0 0 0 1px rgba(28, 26, 22, .26), 0 16px 28px -22px rgba(0, 0, 0, .8);
+}
+@media (max-width: 520px) {
+  .pdp-spec { font-size: 0.7rem; letter-spacing: .1em; }
+  .pdp-spec li + li::before { margin: 0 7px; }
+}
+
+/* ---------- 33. Every product is drawn, not missing ----------
+   A plate is a swatch of the piece's own cloth with a technical flat laid on
+   it. Both are built in the page, so a catalogue of any size ships with no
+   photography and still shows what each piece is and what colour it comes in. */
+
+.ph { --plate-fill: #ece1cc; --g-line: rgba(28, 26, 22, .34); }
+
+/* the colour named in the copy */
+.ph[data-fabric="white"] { --plate-fill: #fdfcf7; }
+.ph[data-fabric="natural"] { --plate-fill: #ece1cc; }
+.ph[data-fabric="canvas"] { --plate-fill: #e0d5c1; }
+.ph[data-fabric="sand"] { --plate-fill: #d6c19d; }
+.ph[data-fabric="tan"] { --plate-fill: #b98a5c; --g-line: rgba(28, 26, 22, .44); }
+.ph[data-fabric="charcoal"] { --plate-fill: #4b473f; --g-line: rgba(255, 255, 255, .30); }
+.ph[data-fabric="ink"] { --plate-fill: #26231e; --g-line: rgba(255, 255, 255, .32); }
+
+/* the stage and the feature get a little more air around the drawing */
+
+/* category index: the sample sits with its name, not adrift in the tile */
+.cat-tile {
+  display: grid; grid-template-columns: auto 1fr auto;
+  grid-template-rows: auto 1fr auto;
+  column-gap: calc(14px * var(--sp)); row-gap: 0;
+  align-items: center;
+}
+.cat-index { grid-column: 1 / -1; grid-row: 1; align-self: start; }
+.cat-tile .cat-swatch {
+  position: static; grid-column: 1; grid-row: 2 / span 2; align-self: end;
+  width: calc(52px * var(--sp)); height: calc(52px * var(--sp));
+  margin-bottom: calc(4px * var(--sp));
+}
+.cat-name { grid-column: 2; grid-row: 2; align-self: end; margin-top: 0; }
+.cat-count { grid-column: 2; grid-row: 3; }
+.cat-arrow { position: static; grid-column: 3; grid-row: 2 / span 2; align-self: end; justify-self: end; }
+
+@media (max-width: 640px) {
+  .cat-tile .cat-swatch { width: 42px; height: 42px; }
+}
+
+/* ---------- 34. Touch: the quick add moves off the plate caption ---------- */
+@media (hover: none), (max-width: 640px) {
+  .quick { top: calc(10px * var(--sp)); bottom: auto; right: calc(10px * var(--sp)); }
+}
+
+/* the detail inset has to read as a macro shot, not an empty square */
+.pdp-stage .stage-zoom .ph { background-size: 320% 320%; }
+
+/* ---------- 35. The drawing adapts to each card axis ---------- */
+[data-card="list"] .ph { font-size: 0; }
+
+/* the detail inset is a real macro: the cloth at 4x, not an empty square */
+.pdp-stage .stage-zoom .ph {
+  background-image: repeating-linear-gradient(112deg, rgba(28, 26, 22, .30) 0 3px, transparent 3px 12px);
+  background-size: auto; background-color: var(--c-band);
+}
+
+/* ---------- 36. The banner sample is a board, not one floating square ---------- */
+.media-swatch-b {
+  inset: 9% 8% 52% 60%;
+  background-color: #b9ab90;
+  box-shadow: 0 22px 40px -30px rgba(0, 0, 0, .85), inset 0 0 0 1px rgba(255, 255, 255, .18);
+}
+@media (max-width: 760px) {
+  .media-swatch-b { display: none; }
+}
+
+/* the sample number moves down the dark margin, clear of the back swatch */
+.media-index { right: 2.6%; top: auto; bottom: 14%; }
+
+/* ---------- 37. The banner's right half is the cloth itself ---------- */
+.media-swatch { inset: 0; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); }
+.media-swatch-b { display: none; }
+.media-caption {
+  left: 0; right: 0; bottom: 0;
+  padding: 11px 18px 12px;
+  border: 0; border-top: 1px solid rgba(28, 26, 22, .16);
+  box-shadow: none;
+}
+.media-index {
+  right: calc(14px * var(--sp)); top: calc(12px * var(--sp)); bottom: auto;
+  color: rgba(28, 26, 22, .5);
+}
+@media (max-width: 760px) {
+  .media-swatch { inset: 0; }
+  .media-caption { left: 0; right: 0; bottom: 0; padding: 8px 14px 9px; }
+  .media-index { right: 12px; top: 10px; }
+}
+
+/* ---------- 38. Contrast guard on the coloured nav bands ----------
+   Three palettes paint the nav band in the primary colour. On those the active
+   link has to stay the nav ink: painting it in --c-primary made it invisible. */
+.main-nav a:hover,
+.main-nav a.is-active {
+  color: var(--c-nav-active, var(--c-primary));
+  border-bottom-color: var(--c-nav-active, var(--c-primary));
+}
+.band-nav .cat-btn { color: var(--c-nav-ink, var(--c-ink)); }
+.nav-aside { color: var(--c-nav-ink, var(--c-ink)); }
+
+/* ---------- 39. Cloth, not a CSS pattern ----------
+   Flat striped gradients read as a placeholder the moment you look twice.
+   Three things fix that without a photograph: a grain layer over every cloth
+   surface, a second thread direction so the weave is cross-hatched rather
+   than ruled, and a light-and-shadow pass so the fabric has a body and the
+   garment has weight on it. */
+
+:root {
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)' opacity='.4'/%3E%3C/svg%3E");
+}
+
+/* one paper tooth over the whole page: kills banding and the flat, screen-clean
+   look that makes a mock-up feel generated */
+html::after {
+  content: ""; position: fixed; inset: 0; z-index: 5; pointer-events: none;
+  background-image: var(--grain); background-size: 180px 180px;
+  opacity: .05; mix-blend-mode: multiply;
+}
+
+/* and the same grain sitting on the cloth itself */
+.ph::after,
+.media-swatch::after,
+.cat-tile .cat-swatch::after {
+  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background-image: var(--grain); background-size: 150px 150px;
+  opacity: .55; mix-blend-mode: multiply;
+}
+.cat-tile .cat-swatch { position: relative; overflow: hidden; }
+.media-swatch { overflow: hidden; }
+
+/* the weaves, re-cut: a thread, a cross-thread, a slub, then the light */
+.ph[data-weave="twill"] {
+  background-image:
+    var(--sheen),
+    repeating-linear-gradient(112deg, rgba(28, 26, 22, .10) 0 2px, rgba(255, 255, 255, .09) 2px 3px, transparent 3px 9px),
+    repeating-linear-gradient(0deg, rgba(28, 26, 22, .035) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .09) 0 1px, transparent 1px 47px),
+    radial-gradient(90% 70% at 84% 104%, rgba(28, 26, 22, .10), transparent 66%);
+}
+.ph[data-weave="herringbone"] {
+  background-image:
+    var(--sheen),
+    repeating-linear-gradient(45deg, rgba(28, 26, 22, .09) 0 1px, rgba(255, 255, 255, .07) 1px 2px, transparent 2px 8px),
+    repeating-linear-gradient(-45deg, rgba(28, 26, 22, .07) 0 1px, rgba(255, 255, 255, .05) 1px 2px, transparent 2px 8px),
+    repeating-linear-gradient(0deg, rgba(28, 26, 22, .03) 0 1px, transparent 1px 3px),
+    radial-gradient(90% 70% at 84% 104%, rgba(28, 26, 22, .10), transparent 66%);
+}
+.ph[data-weave="basket"] {
+  background-image:
+    var(--sheen),
+    repeating-linear-gradient(0deg, rgba(28, 26, 22, .085) 0 3px, rgba(255, 255, 255, .10) 3px 4px, transparent 4px 11px),
+    repeating-linear-gradient(90deg, rgba(28, 26, 22, .06) 0 3px, rgba(255, 255, 255, .08) 3px 4px, transparent 4px 11px),
+    repeating-linear-gradient(45deg, rgba(28, 26, 22, .025) 0 1px, transparent 1px 5px),
+    radial-gradient(90% 70% at 84% 104%, rgba(28, 26, 22, .09), transparent 66%);
+}
+.ph[data-weave="pinstripe"] {
+  background-image:
+    var(--sheen),
+    repeating-linear-gradient(90deg, rgba(28, 26, 22, .13) 0 1px, rgba(255, 255, 255, .07) 1px 2px, transparent 2px 13px),
+    repeating-linear-gradient(0deg, rgba(28, 26, 22, .035) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .05) 0 1px, transparent 1px 57px),
+    radial-gradient(90% 70% at 84% 104%, rgba(28, 26, 22, .09), transparent 66%);
+}
+.ph[data-weave="check"] {
+  background-image:
+    var(--sheen),
+    repeating-linear-gradient(0deg, rgba(28, 26, 22, .07) 0 1px, rgba(255, 255, 255, .07) 1px 2px, transparent 2px 19px),
+    repeating-linear-gradient(90deg, rgba(28, 26, 22, .07) 0 1px, rgba(255, 255, 255, .07) 1px 2px, transparent 2px 19px),
+    repeating-linear-gradient(0deg, rgba(28, 26, 22, .03) 0 1px, transparent 1px 3px),
+    radial-gradient(90% 70% at 84% 104%, rgba(28, 26, 22, .08), transparent 66%);
+}
+
+/* the drawing gets a real cast shadow, so it sits on the cloth */
+
+/* The cloth was reading as one beige field with a beige drawing on it. The
+   garment now sits a clear step below its plate, and the weave carries the
+   texture instead of a grey fog. */
+.ph { --g-line: rgba(28, 26, 22, .46); color: rgba(28, 26, 22, .64); }
+.ph[data-fabric="white"] { --plate-fill: #fffdf7; --g-line: rgba(28, 26, 22, .48); }
+.ph[data-fabric="natural"] { --plate-fill: #e2d0ae; }
+.ph[data-fabric="canvas"] { --plate-fill: #d8c5a1; }
+.ph[data-fabric="sand"] { --plate-fill: #c9a978; }
+.ph[data-fabric="tan"] { --plate-fill: #b0804f; }
+.ph::after { opacity: .28; }
+
+/* category samples: a cut swatch, with a lit edge */
+.cat-tile .cat-swatch {
+  background-image:
+    radial-gradient(120% 100% at 14% 0%, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 60%),
+    repeating-linear-gradient(112deg, rgba(28, 26, 22, .13) 0 1px, rgba(255, 255, 255, .16) 1px 2px, transparent 2px 7px),
+    repeating-linear-gradient(0deg, rgba(28, 26, 22, .04) 0 1px, transparent 1px 3px);
+  box-shadow: inset 0 0 0 1px rgba(28, 26, 22, .16), 0 6px 10px -8px rgba(28, 26, 22, .5);
+}
+.cat-tile .cat-swatch[data-weave="herringbone"] {
+  background-image:
+    radial-gradient(120% 100% at 14% 0%, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 60%),
+    repeating-linear-gradient(45deg, rgba(28, 26, 22, .13) 0 1px, transparent 1px 6px),
+    repeating-linear-gradient(-45deg, rgba(28, 26, 22, .09) 0 1px, transparent 1px 6px);
+}
+.cat-tile .cat-swatch[data-weave="basket"] {
+  background-image:
+    radial-gradient(120% 100% at 14% 0%, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 60%),
+    repeating-linear-gradient(0deg, rgba(28, 26, 22, .12) 0 2px, rgba(255, 255, 255, .16) 2px 3px, transparent 3px 7px),
+    repeating-linear-gradient(90deg, rgba(28, 26, 22, .09) 0 2px, rgba(255, 255, 255, .13) 2px 3px, transparent 3px 7px);
+}
+.cat-tile .cat-swatch[data-weave="check"] {
+  background-image:
+    radial-gradient(120% 100% at 14% 0%, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 60%),
+    repeating-linear-gradient(0deg, rgba(28, 26, 22, .11) 0 1px, transparent 1px 12px),
+    repeating-linear-gradient(90deg, rgba(28, 26, 22, .11) 0 1px, transparent 1px 12px);
+}
+
+/* the banner sample: cloth under a raking light, with two soft folds */
+.slide-media .media-swatch {
+  background-color: #c8baa0;
+  background-image:
+    radial-gradient(78% 56% at 18% 6%, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 64%),
+    linear-gradient(100deg,
+      rgba(0, 0, 0, .10) 0 10%, rgba(255, 255, 255, .26) 17%,
+      rgba(255, 255, 255, 0) 30%, rgba(0, 0, 0, .07) 46%,
+      rgba(255, 255, 255, .20) 58%, rgba(0, 0, 0, .05) 70%,
+      rgba(255, 255, 255, .14) 84%, rgba(0, 0, 0, .07) 100%),
+    repeating-linear-gradient(112deg, rgba(28, 26, 22, .15) 0 2px, rgba(255, 255, 255, .11) 2px 3px, transparent 3px 10px),
+    repeating-linear-gradient(0deg, rgba(28, 26, 22, .05) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .10) 0 1px, transparent 1px 71px),
+    radial-gradient(64% 42% at 52% 102%, rgba(28, 26, 22, .16), transparent 72%);
+}
+.slide-media .media-swatch[data-weave="basket"] {
+  background-image:
+    radial-gradient(78% 56% at 18% 6%, rgba(255, 255, 255, .48), rgba(255, 255, 255, 0) 64%),
+    linear-gradient(100deg, rgba(0, 0, 0, .09) 0 12%, rgba(255, 255, 255, .22) 20%, rgba(255, 255, 255, 0) 34%, rgba(0, 0, 0, .06) 52%, rgba(255, 255, 255, .16) 66%, rgba(0, 0, 0, .06) 100%),
+    repeating-linear-gradient(0deg, rgba(28, 26, 22, .14) 0 4px, rgba(255, 255, 255, .10) 4px 5px, transparent 5px 13px),
+    repeating-linear-gradient(90deg, rgba(28, 26, 22, .10) 0 4px, rgba(255, 255, 255, .09) 4px 5px, transparent 5px 13px),
+    radial-gradient(64% 42% at 52% 102%, rgba(28, 26, 22, .15), transparent 72%);
+}
+.slide-media .media-swatch[data-weave="pinstripe"] {
+  background-color: #cfc3ab;
+  background-image:
+    radial-gradient(78% 56% at 18% 6%, rgba(255, 255, 255, .46), rgba(255, 255, 255, 0) 62%),
+    linear-gradient(100deg, rgba(0, 0, 0, .08) 0 14%, rgba(255, 255, 255, .20) 22%, rgba(255, 255, 255, 0) 36%, rgba(0, 0, 0, .05) 54%, rgba(255, 255, 255, .14) 68%, rgba(0, 0, 0, .05) 100%),
+    repeating-linear-gradient(90deg, rgba(28, 26, 22, .19) 0 1px, rgba(255, 255, 255, .10) 1px 2px, transparent 2px 14px),
+    repeating-linear-gradient(0deg, rgba(28, 26, 22, .045) 0 1px, transparent 1px 4px);
+}
+
+/* the detail inset has to look through a loupe: denser cloth, deeper corners */
+.pdp-stage .stage-zoom .ph {
+  background-color: #ab9d83;
+  background-image:
+    radial-gradient(120% 100% at 26% 0%, rgba(255, 255, 255, .34), transparent 62%),
+    repeating-linear-gradient(112deg, rgba(28, 26, 22, .40) 0 3px, rgba(255, 255, 255, .10) 3px 5px, transparent 5px 13px),
+    repeating-linear-gradient(0deg, rgba(28, 26, 22, .12) 0 1px, transparent 1px 4px);
+  box-shadow: 0 0 0 1px rgba(28, 26, 22, .30), 0 20px 30px -18px rgba(0, 0, 0, .9), inset 0 0 22px rgba(28, 26, 22, .30);
+}
+
+@media (max-width: 980px) {
+  .main-nav {
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 34px), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - 34px), transparent);
+  }
+}
+
+/* pause sits apart from the next arrow, so the bar does not read as two arrows */
+.hero-pause {
+  margin-left: 3px; border-left: 1px solid rgba(255, 255, 255, .26);
+  border-radius: 0; width: 40px;
+}
+
+/* the rating belongs under the name, not above it */
+.card-body .card-brand { order: 1; }
+.card-body .card-title { order: 2; }
+.card-body .card-rate { order: 3; margin-top: 1px; }
+.card-body .card-meta { order: 4; }
+.card-body .card-price { order: 5; }
+.card-body .card-stock { order: 6; }
+
+/* keep the signature whole, descenders included */
+.footer-word { line-height: 1.04; padding-bottom: .12em; }
+
+/* a light fall-off only at the very edge of the plate — enough to give the
+   cloth a body without washing the swatch grey */
+.ph::before {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  box-shadow: inset 0 0 0 1px rgba(28, 26, 22, .07), inset 0 -34px 48px -46px rgba(28, 26, 22, .5);
+}
+
+/* ---------- 40. Audit pass: card links, form feedback, disabled state ---------- */
+
+/* The plate link and the quick-add button are siblings, not nested: a button
+   inside an anchor is invalid markup and made every click open the product.
+   The link is a full-bleed layer under the button, so the whole plate is still
+   clickable and keyboard reachable on its own. */
+.card-media { position: relative; }
+.card-hit {
+  position: absolute; inset: 0; z-index: 1;
+  border-radius: var(--card-radius, var(--radius));
+}
+.card-hit:focus-visible { outline-offset: -3px; }
+.ribbon { z-index: 2; }
+.quick { z-index: 3; }
+.quick.is-added {
+  background: var(--c-ink); color: var(--c-bg); border-color: var(--c-ink);
+  opacity: 1; transform: none;
+}
+.card-media .ph { position: relative; z-index: 0; }
+
+/* Forms confirm in place. The line reserves its height, so a confirmation
+   never pushes the footer or the tracking band down by a row. */
+.form-status {
+  flex: 1 1 100%;
+  min-height: 1.3em;
+  margin-top: 2px;
+  font-size: .74rem; line-height: 1.5;
+  color: var(--c-muted);
+}
+.signup-form { flex-wrap: wrap; align-items: center; }
+.track-form .form-status { color: var(--track-ink, var(--c-ink)); opacity: .78; }
+
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  opacity: 1;
+  background: var(--c-soft);
+  border-color: var(--c-line);
+  color: var(--c-muted);
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+  filter: none;
+}
+/* A button in flight reads as busy, not as gone: same muted surface, and the
+   label stays legible while the request runs. */
+
+/* ---------- 41. The flat reads against its own cloth ----------
+   A white poplin shirt on an off-white plate was nearly invisible at card
+   size, which made the grid look like empty swatches. The fills sit one step
+   away from the plate and the outline is a shade stronger; the colour each
+   product names is still the colour you see. */
+.ph { --g-line: rgba(28, 26, 22, .40); }
+.ph[data-fabric="white"] { --plate-fill: #f7f4ec; --g-line: rgba(28, 26, 22, .44); }
+.ph[data-fabric="natural"] { --plate-fill: #e5d8bf; }
+.ph[data-fabric="canvas"] { --plate-fill: #dccfb8; }
+.ph[data-fabric="sand"] { --plate-fill: #cdb492; }
+.ph[data-fabric="tan"] { --g-line: rgba(28, 26, 22, .48); }
+
+/* ---------- 42. Confirmation lines inherit their band's ink ---------- */
+.footer-signup .form-status { color: var(--c-footer-ink, #f3efe6); opacity: .78; }
+.track-band .form-status { font-weight: 600; }
+
+/* ============================================================
+   43. Unslop pass
+
+   Method: unslop by Damir Sokolovsky (@heydamir), CC BY 4.0.
+   https://github.com/heydamir/unslop
+
+   Direction, taken from what the shop is:
+     Product    A Dhaka studio selling a short, fixed range of cloth, cut in
+                small runs and priced in taka.
+     Character  exact, tactile, unhurried.
+     World      a cutting table: paper patterns, chalk, bolts of cloth, north
+                light. Warm neutrals, one dark wood ground.
+     Moments    the garment lying flat on the cloth in the banner, and the
+                cloth's own spec on the product page.
+     Signature  one tailor's measure, chalked beside the garment. It appears
+                on plates only, never twice in one view.
+
+   The passes run in the order the skill sets them: spacing, colour, icons,
+   copy, type, layout, details, visuals, motion. Rules here sit after every
+   earlier layer, so each one replaces a value above it.
+   ============================================================ */
+
+html { --ease-out: cubic-bezier(.22, 1, .36, 1); }
+
+/* ---------- 43a. Spacing: one 4px rhythm ---------- */
+.card-body { padding: calc(16px * var(--sp)); gap: 6px; }
+.card-media .ribbon { top: 12px; left: 12px; }
+/* the inset moves by 2px, but the control stays compact: the phone layout in
+   section 31 turns it into a 44px round button and must keep that shape. */
+@media (hover: hover) and (min-width: 641px) {
+  .quick { left: auto; right: calc(12px * var(--sp)); bottom: calc(12px * var(--sp)); }
+}
+.plate-card { left: calc(16px * var(--sp)); bottom: calc(16px * var(--sp)); padding: 12px 16px; gap: 4px; }
+.field-label { margin-bottom: 8px; }
+.section-head { gap: 16px; margin-bottom: calc(24px * var(--sp)); }
+.head-copy { gap: 8px; }
+.section-sub { margin-top: 0; }
+.cat-strip { gap: calc(16px * var(--sp)); }
+.hero-ctl { left: calc(32px * var(--sp)); bottom: calc(24px * var(--sp)); padding: 4px; gap: 4px; }
+.promo { padding: calc(24px * var(--sp)); }
+.promo-row { gap: calc(16px * var(--sp)); }
+.brand-strip { gap: calc(12px * var(--sp)); }
+.brand-chip { padding: 0 24px; }
+.breadcrumb { margin-bottom: calc(16px * var(--sp)); }
+.pdp-thumbs { gap: 8px; margin-top: 12px; }
+.tabs { margin-bottom: 16px; }
+.pdp-spec { margin-top: 12px; padding-top: 12px; }
+.side-banner { gap: 8px; }
+.media-caption { padding: 12px 16px; gap: 4px; }
+.info-band { padding: calc(16px * var(--sp)) 0; }
+
+/* ---------- 43b. Colour: the chrome goes quiet ---------- */
+/* A hue-to-hue gradient behind the headline is the loudest tell on the page.
+   Where a palette names no banner colour, the banner is the ink surface. */
+.slide { background: var(--c-slide, var(--c-ink)); }
+
+/* The banner panel is the table the cloth sits on, lit from one side. No white
+   haze in the middle, no second light source. */
+.slide-media {
+  background-color: #211d17;
+  background-image:
+    repeating-linear-gradient(112deg, rgba(255, 255, 255, .035) 0 1px, transparent 1px 9px),
+    linear-gradient(102deg, rgba(255, 255, 255, .09) 0 22%, rgba(255, 255, 255, 0) 46%, rgba(0, 0, 0, .16) 100%);
+  border-left: 1px solid rgba(255, 255, 255, .14);
+}
+
+/* Cloth is woven, not printed. The plate holds one thread direction at a low
+   contrast, so the drawing is the only textured thing in the card. Two
+   crossing directions at card size read as graph paper, which is exactly what
+   a placeholder looks like. */
+.ph {
+  --sheen: linear-gradient(104deg, rgba(255, 255, 255, .34) 0 14%, rgba(255, 255, 255, 0) 46%, rgba(0, 0, 0, .025) 78%, rgba(255, 255, 255, .08) 100%);
+}
+.ph[data-weave="herringbone"],
+.ph[data-weave="twill"] {
+  background-image: var(--sheen),
+    repeating-linear-gradient(112deg, rgba(28, 26, 22, .036) 0 1px, rgba(255, 255, 255, .05) 1px 2px, transparent 2px 7px);
+}
+.ph[data-weave="basket"] {
+  background-image: var(--sheen),
+    repeating-linear-gradient(0deg, rgba(28, 26, 22, .032) 0 3px, rgba(255, 255, 255, .045) 3px 4px, transparent 4px 9px);
+}
+.ph[data-weave="pinstripe"] {
+  background-image: var(--sheen),
+    repeating-linear-gradient(90deg, rgba(28, 26, 22, .065) 0 1px, rgba(255, 255, 255, .045) 1px 2px, transparent 2px 12px);
+}
+.ph[data-weave="check"] {
+  background-image: var(--sheen),
+    repeating-linear-gradient(0deg, rgba(28, 26, 22, .030) 0 1px, rgba(255, 255, 255, .045) 1px 2px, transparent 2px 13px),
+    repeating-linear-gradient(90deg, rgba(28, 26, 22, .030) 0 1px, transparent 1px 13px);
+}
+
+/* A category swatch is a cut square of cloth, not a lit jelly bean. */
+.cat-tile .cat-swatch,
+.cat-tile .cat-swatch[data-weave="herringbone"],
+.cat-tile .cat-swatch[data-weave="basket"],
+.cat-tile .cat-swatch[data-weave="check"] {
+  background-color: var(--c-soft);
+  background-color: color-mix(in srgb, var(--c-ink) 9%, var(--c-soft));
+  background-image:
+    repeating-linear-gradient(112deg, rgba(28, 26, 22, .05) 0 1px, rgba(255, 255, 255, .09) 1px 2px, transparent 2px 6px);
+  box-shadow: inset 0 0 0 1px rgba(28, 26, 22, .12);
+}
+
+/* Decorative crosshatch on the wide promotion panel read as noise. */
+.promo { background-image: none; }
+
+/* One accent, used once per view. The banner controls are a hairline, not a
+   frosted slab. */
+.hero-ctl {
+  background: rgba(12, 10, 8, .40);
+  border: 1px solid rgba(255, 255, 255, .24);
+  border-radius: 8px;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* ---------- 43c. Icons: one set, one size, one stroke ---------- */
+.icon-xs { width: 14px; height: 14px; stroke-width: 1.5; }
+.side-link .icon { width: 16px; height: 16px; }
+.link-icon .icon { opacity: .6; }
+
+/* ---------- 43d. Type: sentence case, two weights, no shouting ---------- */
+/* Everything below is a supporting label. The navigation, button and section
+   case stay on their axes, so the admin panel still owns them. */
+.ph,
+.card-brand,
+.card-stock,
+.ribbon,
+.quick,
+.plate-detail,
+.field-label,
+.breadcrumb,
+.tab,
+.cat-count,
+.quote-by,
+.footer-col h2,
+.service strong,
+.eyebrow,
+.side-eyebrow,
+.media-caption em,
+.pdp-stage .ph,
+.pdp-facts,
+.pdp-spec li,
+.spec-list dt,
+.feature-note,
+.size-guide,
+.dialog-close,
+.size-table thead th,
+.review-verified,
+.review-variant,
+.pay-label {
+  text-transform: none;
+  letter-spacing: .01em;
+  font-weight: 500;
+}
+.pdp-spec li { font-size: .7rem; }
+.feature-note { font-size: .74rem; letter-spacing: 0; }
+.size-guide, .dialog-close { font-size: .72rem; }
+.size-table thead th { font-size: 0.7rem; }
+.review-verified { font-size: 0.7rem; }
+.review-variant { font-size: .7rem; letter-spacing: 0; }
+.pay-label { font-size: 0.7rem; letter-spacing: .02em; opacity: .6; }
+.kicker { font-size: .7rem; letter-spacing: .02em; text-transform: none; font-weight: 500; }
+
+.eyebrow { font-size: .7rem; letter-spacing: .04em; opacity: .7; margin-bottom: 16px; }
+.eyebrow::before { width: 24px; opacity: .4; }
+.side-eyebrow { font-size: 0.7rem; letter-spacing: .03em; opacity: .72; }
+.card-brand { font-size: 0.7rem; letter-spacing: .02em; }
+.card-stock { font-size: .72rem; }
+.ribbon { font-size: 0.7rem; letter-spacing: .01em; }
+.quick { font-size: .72rem; letter-spacing: .01em; }
+.ph { font-size: 0.7rem; font-weight: 500; letter-spacing: .02em; color: rgba(28, 26, 22, .46); }
+.plate-detail { font-size: 0.7rem; letter-spacing: .01em; font-weight: 400; }
+.field-label { font-size: .7rem; letter-spacing: .01em; font-weight: 500; }
+.breadcrumb { font-size: .72rem; font-weight: 400; letter-spacing: 0; }
+.tab { font-size: .78rem; letter-spacing: .01em; }
+.cat-count { font-size: 0.7rem; font-weight: 400; letter-spacing: 0; }
+.quote-by { font-size: 0.7rem; letter-spacing: .03em; }
+.footer-col h2 { font-size: 0.7rem; letter-spacing: .02em; opacity: .6; }
+.service strong { font-size: .74rem; letter-spacing: .01em; }
+.media-caption em { font-size: 0.7rem; letter-spacing: .02em; font-weight: 500; }
+
+/* Weights top out at 600, and hierarchy comes from size and colour. */
+.pdp-price .save { font-weight: 500; font-size: .74rem; }
+.card-price .now, .pdp-price .now { font-variant-numeric: tabular-nums; }
+.card-rate, .pdp-rating { font-variant-numeric: tabular-nums; }
+.section-title, .section-head h2 { font-weight: var(--head-weight, 400); }
+
+/* A four-item category list does not need archive numbers beside the names. */
+.cat-index { display: none; }
+
+/* ---------- 43e. Layout: the banner becomes a product moment ---------- */
+.slide {
+  min-height: var(--slide-h, 420px);
+  padding: calc(40px * var(--sp)) calc(40px * var(--sp)) calc(96px * var(--sp));
+}
+.slide-copy { max-width: 50%; }
+.slide-sub { max-width: 32ch; }
+
+/* The plate drawing carries the grid. At card size it was reading as a small
+   sticker in a large empty swatch. */
+
+/* ---------- 43f. Details: radii, hairlines, states ---------- */
+.plate-card { border-radius: max(4px, calc(var(--radius-lg) - 16px)); }
+.pdp-price .save { border-radius: 4px; padding: 2px 8px; }
+.chip { min-height: 44px; }
+.thumb.is-active { border-color: var(--c-ink); box-shadow: inset 0 0 0 2px var(--c-ink); }
+.hero-dot::before { width: 6px; height: 6px; border-radius: 3px; }
+.hero-dot[aria-current="true"]::before { width: 20px; }
+
+/* ---------- 43g. Visuals: the garment on the cloth, and the measure ---------- */
+/* The banner's own image is the thing being sold: a flat, lying on the table,
+   under one light, with the cloth's spec label beside it. */
+.media-cloth {
+  position: absolute; inset: 0; z-index: 1;
+  background-color: #e3d0ad;
+  background-image:
+    linear-gradient(112deg, rgba(0, 0, 0, .10) 0 14%, rgba(255, 255, 255, .30) 26%, rgba(255, 255, 255, 0) 46%, rgba(0, 0, 0, .07) 66%, rgba(255, 255, 255, .18) 80%, rgba(0, 0, 0, .09) 100%),
+    repeating-linear-gradient(112deg, rgba(28, 26, 22, .10) 0 1px, transparent 1px 7px),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .26) 0 1px, transparent 1px 4px);
+}
+.media-cloth::after {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(120% 90% at 30% 0%, rgba(255, 255, 255, .07), transparent 60%);
+}
+
+/* The signature: a chalked measure ruled down the side of the product stage.
+   It marks the piece you are looking at, so it belongs there and nowhere else;
+   repeated on eight grid cards it would just be a pattern. It lives on the
+   frame, because the cloth keeps its own grain layer on ::after. */
+.pdp-stage::after {
+  content: ""; position: absolute; z-index: 1; pointer-events: none;
+  top: 16%; right: 14px; bottom: 16%; width: 7px;
+  left: auto;
+  background-image:
+    repeating-linear-gradient(180deg, rgba(28, 26, 22, .50) 0 6px, transparent 6px 12px),
+    repeating-linear-gradient(180deg, rgba(28, 26, 22, .30) 0 1px, transparent 1px 8px);
+  background-size: 1px 100%, 5px 100%;
+  background-position: 100% 0, 0 0;
+  background-repeat: no-repeat;
+  opacity: .55;
+}
+
+/* ---------- 43h. Copy band: four facts, no ticker ---------- */
+.info-band {
+  display: flex; flex-wrap: wrap; justify-content: space-between;
+  gap: 8px 32px;
+  margin: 0; padding-inline: 0;
+  border-block: 1px solid var(--c-line);
+  background: var(--c-surface);
+  list-style: none;
+}
+.info-band li { font-size: .74rem; color: var(--c-muted); }
+
+/* ---------- 43i. Motion: only what explains something ---------- */
+/* A card that lifts and a drawing that zooms on hover are the two motion tells
+   on this page. A colour step is enough. */
+.card:hover .ph { transform: none; }
+.card:hover { box-shadow: var(--shadow-hover, var(--shadow)); }
+.side-banner:hover { transform: none; box-shadow: var(--hero-shadow, none); }
+.side-banner:hover .side-link .icon { transform: none; }
+[data-card="elevated"] .card:hover { transform: none; }
+.card { transition: box-shadow .16s var(--ease-out), border-color .16s var(--ease-out); }
+.slides { transition: transform .42s var(--ease-out); }
+.side-banner { transition: border-color .16s var(--ease-out), background-color .16s var(--ease-out); }
+
+@media (prefers-reduced-motion: reduce) {
+  .slides, .card, .side-banner, .quick, .hero-dot::before { transition-duration: .01ms; }
+}
+
+/* ---------- 43j. Narrow screens ---------- */
+/* A category tile is a piece from that category, not an empty swatch. With the
+   weave quietened, a bare square read as a missing image. */
+.cat-tile .cat-swatch {
+  display: grid; place-items: center;
+  width: calc(64px * var(--sp)); height: calc(64px * var(--sp));
+}
+
+/* the measure clears the detail inset and stops short of the plate label */
+.pdp-stage::after { top: 24%; bottom: 20%; }
+
+@media (max-width: 900px) {
+  .slide-copy { max-width: 58%; }
+}
+/* Below 760 the banner turns its cloth into the band above the copy (section
+   30). The drawing is sized for that band instead of for the panel. */
+/* These are base rules and therefore sit after the mobile blocks above, so the
+   phone layout has to be restated here rather than inherited. */
+@media (max-width: 760px) {
+  .slide { padding: 0; min-height: 0; }
+  .slide-copy { max-width: none; }
+  .hero-ctl { left: 22px; bottom: 18px; }
+  .media-caption { left: 16px; bottom: 12px; padding: 8px 12px; }
+  .media-caption em { display: none; }
+  .pdp-stage::after { right: 10px; width: 5px; }
+}
+@media (max-width: 560px) {
+  .info-band { flex-direction: column; align-items: flex-start; gap: 4px 24px; }
+  .info-band li { padding-block: 2px; }
+  .card-body { gap: 4px; }
+}
+
+/* On touch the quick add is a 44px round button holding a plus. Its label is
+   hidden with font-size 0 in section 33, and the type pass above restored a
+   size, so it comes back here. */
+@media (hover: none), (max-width: 640px) {
+  .quick { font-size: 0; }
+  .quick::before { font-size: 20px; }
+}
+
+/* ---------- 44. Checkout ----------
+   A separate surface, opened from the cart. Three steps on the left, the order
+   and its total on the right, so the number never leaves the screen while the
+   buyer types. It is built from the same tokens as the page, which is why the
+   palette, type, corner, density and button-case axes all reach inside it.
+
+   Rules borrowed from the reviews that shaped it: a visible label above every
+   field, hints that become errors in the same slot so nothing jumps, submit
+   disabled only while a request is in flight, and no confirmation that claims
+   more than the prototype actually did. */
+@keyframes co-rise { from { opacity: 0; transform: translateY(12px); } }
+@keyframes co-fade { from { opacity: 0; } }
+
+/* head */
+
+/* two panes */
+
+/* step rail, pinned so the buyer always knows how much is left */
+
+/* panels */
+
+/* fields: label, hint, then the error in the hint's own slot */
+
+/* radio cards */
+
+/* actions */
+
+/* review list on the last step */
+
+/* confirmation: says exactly what happened, and no more. The order is no
+   longer editable behind it, because it has been placed. */
+
+/* order summary */
+/* the folded strip on a phone carries the total, so it is never a mystery */
+/* a full 44px target, without a pseudo-element that would stick out past the
+   summary's edge and give the panel a sideways scrollbar */
+
+/* coupon */
+
+/* totals: a receipt, with the double rule above the figure */
+/* The total sits in the summary's own foot, never over the top of the coupon
+   or the item list, so it is on screen however short the window. */
+
+
+
+/* tablet: one column, summary folds to a strip on top */
+
+/* phone: the popup becomes the screen */
+@media (max-width: 760px) {
+  @keyframes co-rise-sm { from { opacity: 0; transform: translateY(28px); } }
+}
+
+
+/* ---------- 45. Cloth, not a drawing of a garment ----------
+   The shop has no photographs yet, and a drawn flat only pretends to be one.
+   What a cloth shop honestly owns before the camera arrives is the cloth. So
+   a plate is the piece's own fabric: the weave at a size you can read across
+   a room, the colour the copy names in the product's own cloth, and the weave
+   written small in the corner the way a sample card is labelled. Nothing on
+   the plate pretends to show a garment. */
+
+.ph { --plate-fill: #e6d3ae; --plate-ink: #2b261e; }
+.ph[data-fabric="white"]    { --plate-fill: #f7f3e8; --plate-ink: #2a251d; }
+.ph[data-fabric="natural"]  { --plate-fill: #e6d3ae; --plate-ink: #2b261e; }
+.ph[data-fabric="canvas"]   { --plate-fill: #dbcbaf; --plate-ink: #2b261e; }
+.ph[data-fabric="sand"]     { --plate-fill: #d3bb8e; --plate-ink: #2a2317; }
+.ph[data-fabric="tan"]      { --plate-fill: #b7865a; --plate-ink: #1f1a13; }
+.ph[data-fabric="charcoal"] { --plate-fill: #4a463e; --plate-ink: #f3efe4; }
+.ph[data-fabric="ink"]      { --plate-fill: #25221d; --plate-ink: #f3efe4; }
+
+/* The cloth: one light from the top left, one crease, a fall-off at the edge.
+   A thread and the light catching it are separate colours, so the weave reads
+   on a pale linen and on an ink twill alike. */
+.ph[data-fabric] {
+  background-color: var(--plate-fill);
+  color: var(--plate-ink);
+  --cloth-light:
+    radial-gradient(128% 118% at 16% -12%, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0) 58%),
+    linear-gradient(103deg, rgba(0, 0, 0, .07) 0 14%, rgba(255, 255, 255, .28) 25%, rgba(255, 255, 255, 0) 43%, rgba(0, 0, 0, .06) 63%, rgba(255, 255, 255, .15) 77%, rgba(0, 0, 0, .05) 100%),
+    linear-gradient(84deg, rgba(255, 255, 255, 0) 45%, rgba(255, 255, 255, .11) 48%, rgba(28, 26, 22, .045) 51%, rgba(255, 255, 255, 0) 54%),
+    radial-gradient(120% 100% at 50% 26%, rgba(255, 255, 255, 0) 54%, rgba(28, 26, 22, .09) 100%);
+  box-shadow: inset 0 0 0 1px rgba(28, 26, 22, .16);
+}
+/* dark cloth: the light is weaker and the threads are shadows, not ink */
+.ph[data-fabric="charcoal"], .ph[data-fabric="ink"] {
+  --cloth-light:
+    radial-gradient(128% 118% at 16% -12%, rgba(255, 255, 255, .24), rgba(255, 255, 255, 0) 58%),
+    linear-gradient(103deg, rgba(0, 0, 0, .22) 0 16%, rgba(255, 255, 255, .09) 27%, rgba(255, 255, 255, 0) 46%, rgba(0, 0, 0, .18) 66%, rgba(255, 255, 255, .05) 80%, rgba(0, 0, 0, .16) 100%),
+    radial-gradient(120% 100% at 50% 26%, rgba(255, 255, 255, 0) 50%, rgba(0, 0, 0, .28) 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .15);
+}
+
+/* The weave is drawn as a soft ripple rather than ruled lines: hard 1px
+   stripes read as graph paper at card size, where a woven cloth reads as a
+   shallow wave of light. Two frequencies — the thread and the slub — plus the
+   grain layer on ::after, and the plate reads as cloth at arm's length. */
+.ph[data-fabric][data-weave="twill"] {
+  background-image: var(--cloth-light),
+    repeating-linear-gradient(112deg, rgba(28, 26, 22, .085) 0 2px, rgba(28, 26, 22, .02) 4px, rgba(255, 255, 255, .13) 6px, rgba(255, 255, 255, 0) 9px, rgba(28, 26, 22, .085) 13px),
+    repeating-linear-gradient(102deg, rgba(28, 26, 22, .04) 0 1px, transparent 1px 41px);
+  background-size: auto, auto, auto;
+}
+.ph[data-fabric][data-weave="herringbone"] {
+  background-image: var(--cloth-light),
+    repeating-linear-gradient(48deg, rgba(28, 26, 22, .075) 0 2px, rgba(28, 26, 22, .015) 4px, rgba(255, 255, 255, .11) 5px, rgba(255, 255, 255, 0) 8px, rgba(28, 26, 22, .075) 11px),
+    repeating-linear-gradient(-48deg, rgba(28, 26, 22, .06) 0 2px, rgba(255, 255, 255, .075) 4px, rgba(255, 255, 255, 0) 7px, rgba(28, 26, 22, .06) 10px);
+}
+.ph[data-fabric][data-weave="basket"] {
+  background-image: var(--cloth-light),
+    repeating-linear-gradient(0deg, rgba(28, 26, 22, .075) 0 3px, rgba(255, 255, 255, .10) 5px, rgba(255, 255, 255, 0) 8px, rgba(28, 26, 22, .075) 14px),
+    repeating-linear-gradient(90deg, rgba(28, 26, 22, .05) 0 3px, rgba(255, 255, 255, .08) 5px, rgba(255, 255, 255, 0) 8px, rgba(28, 26, 22, .05) 14px);
+}
+.ph[data-fabric][data-weave="pinstripe"] {
+  background-image: var(--cloth-light),
+    repeating-linear-gradient(90deg, rgba(28, 26, 22, .12) 0 1px, rgba(255, 255, 255, .12) 1px 2px, transparent 2px 17px),
+    repeating-linear-gradient(0deg, rgba(28, 26, 22, .045) 0 3px, rgba(255, 255, 255, .06) 5px, rgba(255, 255, 255, 0) 8px, rgba(28, 26, 22, .045) 13px);
+}
+.ph[data-fabric][data-weave="check"] {
+  background-image: var(--cloth-light),
+    repeating-linear-gradient(0deg, rgba(28, 26, 22, .065) 0 2px, transparent 2px 5px, rgba(28, 26, 22, .065) 5px 7px, transparent 7px 27px),
+    repeating-linear-gradient(90deg, rgba(28, 26, 22, .065) 0 2px, transparent 2px 5px, rgba(28, 26, 22, .065) 5px 7px, transparent 7px 27px);
+}
+
+/* The two big plates — the product stage and the feature — show the cloth at
+   close range, so the weave is cut finer there. A 13px rib at 640px wide reads
+   as a stripe; a 7px one reads as cloth. */
+.pdp-stage .ph[data-fabric][data-weave="twill"],
+.feature-media .ph[data-fabric][data-weave="twill"] {
+  background-image: var(--cloth-light),
+    repeating-linear-gradient(112deg, rgba(28, 26, 22, .07) 0 1px, rgba(28, 26, 22, .015) 2px, rgba(255, 255, 255, .12) 3px, rgba(255, 255, 255, 0) 5px, rgba(28, 26, 22, .07) 7px);
+}
+.pdp-stage .ph[data-fabric][data-weave="herringbone"],
+.feature-media .ph[data-fabric][data-weave="herringbone"] {
+  background-image: var(--cloth-light),
+    repeating-linear-gradient(48deg, rgba(28, 26, 22, .06) 0 1px, rgba(255, 255, 255, .1) 2px, rgba(255, 255, 255, 0) 4px, rgba(28, 26, 22, .06) 6px),
+    repeating-linear-gradient(-48deg, rgba(28, 26, 22, .05) 0 1px, rgba(255, 255, 255, .08) 2px, rgba(255, 255, 255, 0) 4px, rgba(28, 26, 22, .05) 6px);
+}
+.pdp-stage .ph[data-fabric][data-weave="basket"],
+.feature-media .ph[data-fabric][data-weave="basket"] {
+  background-image: var(--cloth-light),
+    repeating-linear-gradient(0deg, rgba(28, 26, 22, .06) 0 2px, rgba(255, 255, 255, .09) 3px, rgba(255, 255, 255, 0) 5px, rgba(28, 26, 22, .06) 8px),
+    repeating-linear-gradient(90deg, rgba(28, 26, 22, .045) 0 2px, rgba(255, 255, 255, .07) 3px, rgba(255, 255, 255, 0) 5px, rgba(28, 26, 22, .045) 8px);
+}
+
+/* the label: a tag on cloth, not a second headline */
+.card-media .ph, .feature-media .ph, .pdp-stage .ph {
+  font-size: 0.7rem; font-weight: 600; letter-spacing: .2em;
+}
+
+/* the banner panel is a mounted sample again, now that nothing is pinned on it */
+.slide-media::before { inset: 18px; border: 1px solid rgba(255, 255, 255, .15); }
+
+/* a category tile is a cut swatch: one lit edge, no drawing */
+.cat-tile .cat-swatch {
+  box-shadow: inset 0 0 0 1px rgba(28, 26, 22, .2), 0 6px 10px -8px rgba(28, 26, 22, .45);
+}
+
+/* the surface behind a plate is the table, quieter than the cloth on it */
+.card-media { background: var(--c-band, var(--c-soft)); }
+
+/* the list card is a narrow column: no room for a label on the swatch */
+[data-card="list"] .ph { font-size: 0; }
+
+@media (max-width: 640px) {
+  .card-media .ph, .feature-media .ph {
+    font-size: 0.7rem; letter-spacing: .16em; padding: calc(11px * var(--sp));
+  }
+}
+
+/* ---------- 46. Legibility pass: measured, not assumed ----------
+   A static linter and a rendered-pixel audit agreed on four real faults:
+   banner copy sat at 3.3:1 on the palettes whose slide gradient goes light,
+   the rail nav painted white on its own white bar, the overlay card's white
+   text reached the product page's brand line, and placeholder text sat under
+   4.5:1. The scrim is a token, so a palette with a light slide and dark ink
+   opts out of it by setting --c-scrim: none. */
+
+.slide::before {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background-image: var(--c-scrim, linear-gradient(90deg,
+    rgba(10, 8, 6, .66) 0%,
+    rgba(10, 8, 6, .54) 42%,
+    rgba(10, 8, 6, .22) 66%,
+    rgba(10, 8, 6, 0) 84%));
+}
+
+/* the copy runs full width on a split hero and on small screens */
+[data-hero="split"] .slide::before,
+[data-hero="full-bleed"] .slide::before {
+  background-image: var(--c-scrim, linear-gradient(90deg,
+    rgba(10, 8, 6, .66) 0%,
+    rgba(10, 8, 6, .52) 58%,
+    rgba(10, 8, 6, .30) 100%));
+}
+@media (max-width: 1080px) {
+  .slide::before {
+    background-image: var(--c-scrim, linear-gradient(180deg,
+      rgba(10, 8, 6, .52), rgba(10, 8, 6, .66)));
+  }
+}
+
+/* The rail bar is a brand surface, so its links take the bar's own ink.
+   They were fixed white, which disappears on every palette with a light bar. */
+[data-nav="rail"] .main-nav a:hover,
+[data-nav="rail"] .main-nav a.is-active {
+  color: var(--c-nav-ink, #fff);
+  border-bottom-color: currentColor;
+}
+
+/* .band-nav .cat-btn set its own white ink further up the file, which turned the
+   rail chip into white on white. The inverse chip reads on a bar of any tone. */
+[data-nav="rail"] .band-nav .cat-btn {
+  background: var(--c-nav-ink, #fff);
+  color: var(--c-nav, var(--c-primary));
+  border-color: transparent;
+}
+
+/* Placeholders are information. Held at 0.75 to 0.85 opacity they fell to 3.6:1. */
+
+/* 100vw includes the scrollbar, so the dialog could overflow by its width. */
+.size-dialog { width: min(560px, calc(100% - 32px)); }
+
+/* ---------- 47. Reading scale ----------
+   The page was legible and correctly spaced, but sized for a demo: 15px body, a
+   44px banner headline at 1440, and a card body of six stacked micro-lines at
+   10 to 11px. A shop's type has to be comfortable at arm's length before it can
+   look considered, so the reading sizes move up and the card keeps only the
+   lines a buyer scans. Nothing here changes an axis or a token. */
+
+body { font-size: 16px; }
+
+/* Banner and section scale: bigger display, tighter leading, balance on wrap */
+.slide { --hero-title: clamp(2.3rem, 3.4vw, 3.3rem); }
+.slide h1, .slide h2 { line-height: 1.02; text-wrap: balance; }
+.slide-sub { font-size: 1rem; line-height: 1.6; opacity: .84; }
+.section-head h2 { font-size: clamp(1.65rem, 2.3vw, 2.15rem); text-wrap: balance; }
+.section-sub { font-size: .95rem; line-height: 1.6; text-wrap: pretty; }
+
+/* Card: name and price are the two things scanned, so they lead, and the
+   rating drops behind the price where it reads as evidence rather than a badge. */
+/* Equal-height cards with the price row on the floor of each one: a grid of
+   prices on four different baselines is the thing that reads as unfinished. */
+.grid .card { display: flex; flex-direction: column; }
+.grid .card-body { flex: 1 1 auto; gap: 3px; padding: calc(16px * var(--sp)); }
+.grid .card-title { min-height: 2.64em; }
+.grid .card-body .card-brand { order: 1; font-size: .72rem; letter-spacing: .1em; }
+.grid .card-body .card-title { order: 2; font-size: 1.02rem; line-height: 1.32; }
+.grid .card-body .card-meta { order: 3; font-size: .82rem; }
+/* stock sits with the facts above the price, so the price-and-rating block is the
+   same height on every card and every price in a row lands on one baseline */
+.grid .card-body .card-stock { order: 4; font-size: .8rem; }
+.grid .card-body .card-price { order: 5; margin-top: auto; padding-top: 6px; }
+.grid .card-body .card-price .now { font-size: 1.12rem; }
+.grid .card-body .card-price .was { font-size: .86rem; }
+.grid .card-body .card-rate { order: 6; margin-top: 4px; font-size: .82rem; }
+
+/* A full shelf does not need to say so on every tile. Low and sold-out still do. */
+.grid .card-stock.in { display: none; }
+
+/* The plates were all within a few percent of each other in tone, which turned
+   the grid into eight pale squares. The fills separate, and the weave carries a
+   little more weight so the cloth reads as cloth at card size. */
+.ph { --g-line: rgba(28, 26, 22, .42); }
+.ph[data-fabric="natural"] { --plate-fill: #e6d2ae; }
+.ph[data-fabric="canvas"] { --plate-fill: #d8c3a0; }
+.ph[data-fabric="sand"] { --plate-fill: #c9a976; }
+.ph[data-fabric="tan"] { --plate-fill: #b07f4d; }
+
+/* The sheen was strong enough that the cloth read as coated vinyl, especially on
+   the twill, whose ribs then looked like brushed metal. Half the light, and let
+   the weave carry the texture instead of the highlight. */
+.ph {
+  --sheen:
+    radial-gradient(130% 110% at 16% 0%, rgba(255, 255, 255, .26), rgba(255, 255, 255, 0) 58%),
+    linear-gradient(103deg, rgba(0, 0, 0, .025) 0 15%, rgba(255, 255, 255, .14) 24%, rgba(255, 255, 255, 0) 42%, rgba(0, 0, 0, .022) 60%, rgba(255, 255, 255, .09) 73%, rgba(0, 0, 0, .018) 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(28, 26, 22, .06),
+    inset 0 -46px 58px -46px rgba(28, 26, 22, .10),
+    inset 0 2px 0 rgba(255, 255, 255, .18);
+}
+
+/* The four category swatches carried the same weave and no colour, so they read
+   as four identical grey squares. Each takes its own cloth now. */
+.cat-tile .cat-swatch[data-fabric="natural"] { background-color: #e6d2ae; }
+.cat-tile .cat-swatch[data-fabric="canvas"] { background-color: #d8c3a0; }
+.cat-tile .cat-swatch[data-fabric="sand"] { background-color: #c9a976; }
+.cat-tile .cat-swatch[data-fabric="charcoal"] {
+  background-color: #4b473f;
+  background-image:
+    radial-gradient(120% 100% at 14% 0%, rgba(255, 255, 255, .3), rgba(255, 255, 255, 0) 60%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .14) 0 1px, transparent 1px 6px),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .1) 0 1px, transparent 1px 6px);
+}
+
+
+/* ---------- 48. A shop, not a swatch library ----------
+   Three things still told a visitor this was a demo, and each one had a cause:
+
+   1. Every card printed its weave in the corner of the plate, so a row read
+      "Herringbone, Twill, Basket, Pinstripe" twice over. A shop labels the
+      piece, not the cloth. The word moved into the facts line under the name,
+      where a buyer looks for it, and the plate is now only cloth.
+   2. Pinstripe and check were drawn with the same white thread on pale linen
+      and on ink, which turned a charcoal scarf into graph paper. The thread
+      colour now follows the cloth: a dark groove and a lit thread on light
+      cloth, a deep groove and a faint thread on dark.
+   3. The two banner tiles, the two promotion panels and the collection row
+      were text floating in empty boxes. They carry structure now: a cloth
+      panel, an oversized sale figure, a swatch on the card. */
+
+/* the action sits on the heading's line, not on the last line of the sub-copy */
+.section-head { align-items: baseline; }
+.link-more { align-self: baseline; }
+
+/* --- the two weaves that read as graph paper --- */
+.ph[data-fabric][data-weave="pinstripe"] {
+  background-image: var(--cloth-light),
+    repeating-linear-gradient(90deg, rgba(28, 26, 22, .13) 0 1px, rgba(255, 255, 255, .30) 1px 2px, transparent 2px 23px),
+    repeating-linear-gradient(0deg, rgba(28, 26, 22, .05) 0 1px, transparent 1px 6px);
+}
+.ph[data-fabric="charcoal"][data-weave="pinstripe"],
+.ph[data-fabric="ink"][data-weave="pinstripe"] {
+  background-image: var(--cloth-light),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .10) 0 1px, rgba(0, 0, 0, .22) 1px 2px, transparent 2px 21px),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .035) 0 1px, transparent 1px 7px);
+}
+.ph[data-fabric][data-weave="check"] {
+  background-image: var(--cloth-light),
+    repeating-linear-gradient(0deg, rgba(28, 26, 22, .085) 0 1px, transparent 1px 31px),
+    repeating-linear-gradient(90deg, rgba(28, 26, 22, .085) 0 1px, transparent 1px 31px),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .14) 0 3px, transparent 3px 31px);
+}
+.ph[data-fabric="charcoal"][data-weave="check"],
+.ph[data-fabric="ink"][data-weave="check"] {
+  background-image: var(--cloth-light),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .085) 0 1px, transparent 1px 27px),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .085) 0 1px, transparent 1px 27px),
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, .18) 0 3px, transparent 3px 27px);
+}
+
+/* --- the banner tiles: label at the top, line in the middle, link at the
+       foot, and the cloth filling the panel behind them --- */
+.side-banner {
+  justify-content: space-between; align-items: flex-start;
+  isolation: isolate; gap: 10px;
+}
+.side-banner::after {
+  content: ""; position: absolute; z-index: -1; inset: 0 0 0 auto; width: 48%;
+  background-color: rgba(255, 255, 255, .22);
+  background-image:
+    radial-gradient(120% 100% at 20% 0%, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 62%),
+    repeating-linear-gradient(48deg, rgba(28, 26, 22, .06) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(-48deg, rgba(28, 26, 22, .04) 0 1px, transparent 1px 6px);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 42%);
+  mask-image: linear-gradient(90deg, transparent, #000 42%);
+}
+.side-banner-b::after {
+  background-color: rgba(255, 255, 255, .05);
+  background-image:
+    radial-gradient(120% 100% at 20% 0%, rgba(255, 255, 255, .14), rgba(255, 255, 255, 0) 62%),
+    repeating-linear-gradient(48deg, rgba(255, 255, 255, .06) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(-48deg, rgba(255, 255, 255, .04) 0 1px, transparent 1px 6px);
+}
+.side-banner strong { align-self: center; max-width: 78%; font-size: 1.28rem; line-height: 1.16; }
+.side-banner .side-link { align-self: flex-start; margin-top: 0; }
+.side-eyebrow { opacity: .66; }
+
+/* --- promotion row: an eyebrow, a sale figure, a line, a way through --- */
+.promo {
+  position: relative; display: grid; overflow: hidden; isolation: isolate;
+  grid-template-rows: auto 1fr auto auto;
+  align-items: start; justify-items: start;
+  padding: calc(22px * var(--sp)) calc(24px * var(--sp));
+  min-height: calc(196px * var(--sp));
+}
+.promo-eyebrow { font-size: .7rem; font-weight: 500; letter-spacing: .02em; opacity: .62; }
+.promo-figure {
+  position: absolute; z-index: -1; right: calc(-14px * var(--sp)); bottom: calc(-46px * var(--sp));
+  font-family: var(--font-head); font-weight: 400; letter-spacing: -.06em; line-height: .74;
+  font-size: clamp(7rem, 12vw, 11.5rem); color: rgba(255, 255, 255, .085);
+  pointer-events: none; user-select: none;
+}
+.promo-copy { align-self: end; display: grid; gap: 5px; max-width: 34ch; }
+.promo-copy strong { font-family: var(--font-head); font-weight: var(--head-weight, 400); font-size: clamp(1.35rem, 1.9vw, 1.7rem); line-height: 1.12; letter-spacing: -.01em; }
+.promo-copy small { font-size: .78rem; letter-spacing: 0; opacity: .74; }
+.promo-cta {
+  display: inline-flex; align-items: center; gap: 6px; margin-top: 16px; min-height: 24px;
+  font-size: .78rem; font-weight: 600; border-bottom: 1px solid currentColor; padding-bottom: 2px;
+}
+.promo-cta .icon { width: 14px; height: 14px; transition: transform .18s ease; }
+.promo:hover .promo-cta .icon { transform: translateX(3px); }
+.promo-gift { justify-items: start; }
+.promo-gift .promo-copy { max-width: 22ch; }
+.promo-swatch {
+  position: absolute !important; z-index: -1; top: calc(18px * var(--sp)); right: calc(18px * var(--sp));
+  width: calc(56px * var(--sp)); height: calc(56px * var(--sp));
+  padding: 0; font-size: 0; border-radius: 2px;
+  box-shadow: inset 0 0 0 1px rgba(28, 26, 22, .18), 0 10px 18px -14px rgba(28, 26, 22, .6);
+}
+
+/* --- collections: six cloth boards, numbered like a lookbook --- */
+.coll-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(14px * var(--sp)); }
+.coll-plate {
+  position: relative; display: grid; isolation: isolate; overflow: hidden;
+  grid-template-columns: 1fr auto; grid-template-rows: auto 1fr auto;
+  min-height: calc(152px * var(--sp)); padding: calc(15px * var(--sp)) calc(16px * var(--sp));
+  border-radius: max(2px, var(--radius)); color: #2b261e;
+  transition: transform .18s var(--ease-out, ease), box-shadow .18s var(--ease-out, ease);
+}
+.coll-plate[data-fabric="charcoal"], .coll-plate[data-fabric="ink"] { color: #f3efe4; }
+.coll-plate .ph {
+  position: absolute; inset: 0; z-index: -1; aspect-ratio: auto;
+  padding: 0; font-size: 0; border-radius: 0; box-shadow: none;
+}
+.coll-plate:hover { box-shadow: 0 14px 30px -22px rgba(28, 26, 22, .8); }
+.coll-index { grid-column: 1; grid-row: 1; font-size: .7rem; font-weight: 500; opacity: .55; font-variant-numeric: tabular-nums; }
+.coll-arrow { grid-column: 2; grid-row: 1; justify-self: end; width: 14px; height: 14px; opacity: .5; transition: transform .18s var(--ease-out, ease); }
+.coll-plate:hover .coll-arrow { transform: translateX(3px); }
+.coll-name { grid-column: 1 / -1; grid-row: 3; align-self: end; font-family: var(--font-head); font-weight: var(--head-weight, 400); font-size: 1.34rem; line-height: 1.1; letter-spacing: -.01em; }
+.coll-count { grid-column: 1 / -1; grid-row: 3; align-self: end; justify-self: end; font-size: .72rem; opacity: .7; }
+
+/* --- four thumbnails, four crops of the cloth, not four copies --- */
+.pdp-thumbs .thumb:nth-child(2) .ph { transform: scale(1.7); transform-origin: 22% 28%; }
+.pdp-thumbs .thumb:nth-child(3) .ph { transform: scale(2.1); transform-origin: 78% 66%; }
+.pdp-thumbs .thumb:nth-child(4) .ph { transform: scale(2.6); transform-origin: 42% 86%; }
+
+/* the chalk measure was catching the eye as a stray bar; keep it, quieten it */
+.pdp-stage::after { opacity: .34; }
+
+@media (max-width: 980px) {
+  .coll-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .side-banner strong { font-size: 1.16rem; max-width: 84%; }
+  .side-banner::after { width: 44%; }
+  .promo { min-height: calc(168px * var(--sp)); }
+  .promo-figure { font-size: 6.5rem; right: -10px; bottom: -28px; }
+  .coll-plate { min-height: calc(128px * var(--sp)); }
+  .coll-name { font-size: 1.15rem; }
+}
+@media (max-width: 460px) {
+  .coll-strip { grid-template-columns: 1fr; }
+  .coll-plate { min-height: calc(112px * var(--sp)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .coll-plate, .coll-arrow, .promo-cta .icon { transition: none; }
+}
+
+/* --- corrections from looking at it rendered --- */
+
+/* a flex column centres horizontally with align-self: the banner headline was
+   drifting into the cloth panel instead of sitting on the label */
+.side-banner strong { align-self: stretch; margin-block: auto; max-width: 74%; }
+
+/* the sale figure is cropped by the panel edge mid-glyph; let it bleed off the
+   bottom instead, where a crop reads as scale rather than as a mistake */
+.promo-figure { right: calc(8px * var(--sp)); bottom: calc(-34px * var(--sp)); }
+
+/* the gift swatch sat pale on pale; give it an edge */
+.promo-swatch { box-shadow: inset 0 0 0 1px rgba(28, 26, 22, .22), 0 12px 22px -16px rgba(28, 26, 22, .7); }
+
+/* the pinstripe thread on tan was bright enough to read as corduroy */
+.coll-plate[data-fabric="tan"] .ph[data-weave="pinstripe"] {
+  background-image: var(--cloth-light),
+    repeating-linear-gradient(90deg, rgba(28, 26, 22, .16) 0 1px, rgba(255, 255, 255, .12) 1px 2px, transparent 2px 19px);
+}
+
+/* category swatches: a 6px white grid at 64px is graph paper. Nine pixels,
+   softer threads, and the cloth colour stays the thing you read. */
+.cat-tile .cat-swatch[data-weave="check"],
+.cat-tile .cat-swatch[data-weave="herringbone"],
+.cat-tile .cat-swatch[data-weave="basket"] {
+  background-image:
+    radial-gradient(120% 100% at 20% 0%, rgba(255, 255, 255, .34), rgba(255, 255, 255, 0) 62%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .10) 0 1px, transparent 1px 9px),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .07) 0 1px, transparent 1px 9px);
+}
+
+/* the chalked measure read as a scrollbar at the edge of the stage; the plate
+   card already says which piece this is */
+.pdp-stage::after { display: none; }
+
+/* the label holds the top, the line and its link hold the foot: a tile with
+   three things floating at three heights reads as a gap, not as air */
+.side-banner strong { margin-block: auto 10px; }
+.side-banner .side-link { margin-bottom: auto; }
+.side-banner { justify-content: flex-start; }
+
+/* a 64px swatch cannot show a windowpane check without reading as graph paper;
+   the small sample shows the cloth's hand instead of its repeat */
+.cat-tile .cat-swatch[data-weave="check"] {
+  background-image:
+    radial-gradient(120% 100% at 20% 0%, rgba(255, 255, 255, .34), rgba(255, 255, 255, 0) 62%),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, .12) 0 1px, transparent 1px 7px),
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, .08) 0 1px, transparent 1px 7px);
+}
+
+/* The oversized figure worked as a watermark but fought the cloth panels in the
+   hero. One device, used twice: the wide panel takes the same cloth block as
+   the banner tiles, so the two read as a family and the number stays in the
+   sentence where a shopper reads it. */
+.promo-figure { display: none; }
+.promo-wide { isolation: isolate; }
+.promo-wide::after {
+  content: ""; position: absolute; z-index: -1; inset: 0 0 0 auto; width: 42%;
+  background-color: rgba(255, 255, 255, .045);
+  background-image:
+    radial-gradient(120% 100% at 20% 0%, rgba(255, 255, 255, .13), rgba(255, 255, 255, 0) 62%),
+    repeating-linear-gradient(48deg, rgba(255, 255, 255, .055) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(-48deg, rgba(255, 255, 255, .035) 0 1px, transparent 1px 6px);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 44%);
+  mask-image: linear-gradient(90deg, transparent, #000 44%);
+}
+.promo-wide .promo-copy { max-width: 46ch; }
+
+/* the gift swatch answers the link opposite it, rather than floating over the
+   headline */
+.promo-swatch { top: auto; bottom: calc(20px * var(--sp)); right: calc(22px * var(--sp)); width: calc(72px * var(--sp)); height: calc(72px * var(--sp)); }
+
+/* six boards stacked one-up is a long scroll; two up keeps the rhythm and the
+   name carries the tile, because the count is the least useful thing at 375 */
+@media (max-width: 460px) {
+  .coll-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .coll-plate { min-height: calc(104px * var(--sp)); padding: 12px 13px; }
+  .coll-name { font-size: 1.02rem; }
+  .coll-count { display: none; }
+}
+
+/* basket weave on ink was reading as a slate tile: the cross threads were the
+   same weight as the warp. On dark cloth the weft is a shadow, not a thread. */
+.ph[data-fabric="charcoal"][data-weave="basket"],
+.ph[data-fabric="ink"][data-weave="basket"] {
+  background-image: var(--cloth-light),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .05) 0 2px, transparent 2px 9px, rgba(0, 0, 0, .16) 9px 12px, transparent 12px 17px),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .035) 0 2px, transparent 2px 10px, rgba(0, 0, 0, .12) 10px 13px, transparent 13px 19px);
+}
+
+/* ---------- 49. Two tells a static linter was right about ----------
+   Frosted glass and figure sets that wobble are the two things that make a
+   page feel assembled rather than art-directed. The blur was doing nothing on
+   surfaces that were already 94% opaque, and a price column set in lining
+   figures of a proportional face never lines up. */
+
+.quick,
+.hero-ctl,
+.slide .btn-ghost,
+.footer-signup .btn-primary {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.hero-ctl { background: rgba(12, 10, 8, .62); }
+.slide .btn-ghost { background: rgba(255, 255, 255, .14); }
+
+/* a facts line reads as a sentence, not as three stamps with a dot between
+   each: the weave takes a comma, the size keeps the one separator */
+.card-meta { letter-spacing: 0; }
+
+/* the tile's line and its link belong at the foot, with the air above them */
+.side-banner .side-link { margin-bottom: 0; }
+
+/* the phone banner hid the weight line and left a black bar holding one short
+   word; two lines read as a caption, one reads as a leftover */
+@media (max-width: 760px) {
+  .media-caption em { display: block; }
+}
+
+/* ---------- 50. What a palette switch, a thumbnail row and a phone exposed ----------
+   Everything here came from looking at the built page at 1440 and 375, not at
+   the source: four bugs, two contrast failures and two places where a large
+   plate was reading as a gradient rather than as cloth. */
+
+/* 1. The gallery showed one linen shirt in four different cloths. The four
+      plates were coloured by --c-band / --c-soft (the page's band colours)
+      instead of by the product's own fabric, so "Natural" appeared as pale
+      grey, cream and beige side by side. One cloth, four crops. */
+.pdp-thumbs .ph[data-tone] {
+  background-color: var(--plate-fill);
+  box-shadow: inset 0 0 0 1px rgba(28, 26, 22, .06);
+}
+
+/* 2. The detail inset was painted with three hard-coded beiges, so it stayed
+      beige on Charcoal and on Ink while the shirt under it changed. It reads
+      the product's own fill now, and the loupe is a hairline, not a sticker
+      with a heavy inner shadow. */
+.pdp-stage .stage-zoom .ph {
+  background-color: var(--plate-fill);
+  background-image:
+    radial-gradient(120% 100% at 26% 0%, rgba(255, 255, 255, .26), transparent 62%),
+    repeating-linear-gradient(112deg, rgba(28, 26, 22, .30) 0 3px, rgba(255, 255, 255, .10) 3px 5px, transparent 5px 13px),
+    repeating-linear-gradient(0deg, rgba(28, 26, 22, .09) 0 1px, transparent 1px 4px);
+  box-shadow: 0 0 0 1px rgba(28, 26, 22, .20), 0 16px 28px -20px rgba(0, 0, 0, .55);
+}
+
+/* 3. The collection boards' index, count and arrow sat at .5 to .7 opacity on
+      cloth. Measured against their own board that is 2.2:1 on the sand check
+      and 2.8:1 on the tan pinstripe — under the 4.5:1 this shop holds itself
+      to. .82 of the ink clears 4.5:1 on every light board. */
+.coll-plate .coll-index,
+.coll-plate .coll-count,
+.coll-plate .coll-arrow { opacity: .82; }
+
+/* 4. Tan at #b0804f is a dead ground: dark ink measures 4.3:1 on it and cream
+     3.5:1, so no text colour could pass. The Gifts board goes deeper, cream
+      clears 5.2:1, and the six boards finally alternate light / deep instead
+      of running four pale ones in a row. Its pinstripe is re-cut for a dark
+      ground, the same way the charcoal plates are. */
+.coll-plate[data-fabric="tan"] { color: #f6f1e6; }
+.coll-plate[data-fabric="tan"] .ph { --plate-fill: #87592f; }
+.coll-plate[data-fabric="tan"] .ph[data-weave="pinstripe"] {
+  background-image:
+    var(--sheen),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .22) 0 1px, rgba(0, 0, 0, .10) 1px 2px, transparent 2px 15px),
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, .12) 0 1px, transparent 1px 4px);
+}
+.coll-plate[data-fabric="tan"] .coll-index,
+.coll-plate[data-fabric="tan"] .coll-count,
+.coll-plate[data-fabric="tan"] .coll-arrow { opacity: 1; }
+
+/* 5. A 560px and a 640px plate were showing the sheen more than the weave: the
+      wash that reads as light falling on cloth at 300px reads as a Photoshop
+      gradient at 640. On the two large plates the light is dialled back and the
+      cloth is left to carry the surface. */
+.feature-media .ph,
+.pdp-stage .ph {
+  --sheen:
+    radial-gradient(140% 120% at 12% -6%, rgba(255, 255, 255, .32), rgba(255, 255, 255, 0) 56%),
+    linear-gradient(103deg, rgba(0, 0, 0, .03) 0 18%, rgba(255, 255, 255, .17) 27%, rgba(255, 255, 255, 0) 46%, rgba(0, 0, 0, .025) 66%, rgba(255, 255, 255, .10) 79%, rgba(0, 0, 0, .02) 100%);
+}
+
+/* 6. A 4px accent dot inside every payment chip reads as a bullet from a list,
+      not as a payment mark. The chip's border is the mark. */
+.pay-mark::before { content: none; }
+
+/* 7. On a phone the category button ate 186px of a 360px row, leaving the nav
+      a 142px window that cut the third link mid-word. The icon carries it there
+      (the button keeps its name for screen readers) and the rail gets ~100px
+      back. */
+@media (max-width: 640px) {
+  .cat-btn { padding: 0 8px; }
+  .cat-btn .cat-btn-text { display: none; }
+  .cat-btn .icon { width: 18px; height: 18px; }
+  .main-nav {
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 26px), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - 26px), transparent);
+  }
+}
+
+/* 8. Seen at 400px wide and 72px wide, that soft light stopped being a light:
+   at .55 white it washed the tan Gifts board into caramel and turned four
+   crops of one shirt into four pale squares. A cloth swatch is a flat thing —
+   the weave and the plate edge carry it, not a corner highlight. The boards
+   and the gallery get no sheen at all, and the light on everything else drops
+   to a level where the thread stays the loudest thing in the plate. */
+.coll-plate .ph,
+.pdp-thumbs .ph { --sheen: none; }
+
+.ph {
+  --sheen:
+    radial-gradient(130% 110% at 16% 0%, rgba(255, 255, 255, .40), rgba(255, 255, 255, 0) 58%),
+    linear-gradient(103deg, rgba(0, 0, 0, .035) 0 15%, rgba(255, 255, 255, .26) 24%, rgba(255, 255, 255, 0) 40%, rgba(0, 0, 0, .03) 60%, rgba(255, 255, 255, .14) 73%, rgba(0, 0, 0, .025) 100%);
+}
+
+/* the Gifts board's own sheen was set on the plate above the .ph rule; with
+   the sheen removed the fill is the fill, and cream on it is a measurable
+   5.2:1 rather than whatever the light left behind */
+.coll-plate[data-fabric="tan"] .ph[data-weave="pinstripe"] {
+  background-image:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .22) 0 1px, rgba(0, 0, 0, .10) 1px 2px, transparent 2px 15px),
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, .12) 0 1px, transparent 1px 4px);
+}
+
+/* 9. "…message us on WhatsApp. Saturday to Thursday" ran together into one
+   sentence with a full stop doing the work of a comma. The hours get their own
+   quiet line under the offer. */
+/* the hours sit a step quieter by size, not by opacity: at .72 they measured
+   3.0:1 in every one of the eleven palettes. The muted ink on its own is 5.26:1. */
+.pdp-help-hours { display: block; margin-top: 5px; font-size: .95em; }
+
+/* 10. The Gifts board's pinstripe, cut for a dark ground, was reading as
+   corrugation: a 1px light thread against a 1px dark groove at full strength is
+   an edge, not a thread. Half the groove, a softer thread. */
+.coll-plate[data-fabric="tan"] .ph[data-weave="pinstripe"] {
+  background-image:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .16) 0 1px, rgba(0, 0, 0, .05) 1px 2px, transparent 2px 15px),
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, .10) 0 1px, transparent 1px 4px);
+}
+
+/* 11. The icon-only category button came out 34px wide — under the 44px this
+   shop holds every control to. It keeps the label's footprint, not just the
+   glyph's. */
+@media (max-width: 640px) {
+  .cat-btn { min-width: 44px; min-height: 44px; justify-content: center; }
+}
+
+/* 12. The two mid-tone cloths, tan and sand, were the last plates that still
+   read as a gradient: at .40 white the sheen sits almost as loud as the thread
+   on a saturated ground, so the basket on the leather case turned into a beige
+   wash. Half the light on those two fabrics and the weave comes back. */
+.ph[data-fabric="sand"],
+.ph[data-fabric="tan"] {
+  --sheen:
+    radial-gradient(130% 110% at 16% 0%, rgba(255, 255, 255, .28), rgba(255, 255, 255, 0) 58%),
+    linear-gradient(103deg, rgba(0, 0, 0, .045) 0 16%, rgba(255, 255, 255, .13) 25%, rgba(255, 255, 255, 0) 44%, rgba(0, 0, 0, .035) 64%, rgba(255, 255, 255, .07) 78%, rgba(0, 0, 0, .02) 100%);
+}
+
+/* ==========================================================================
+   13. Section labels, sentence case
+   Every section opened with the same small tracked uppercase label behind a
+   short rule: the most recognisable template tell on the page, and the
+   storefront guide names it. The label is now a serif caption, no rule and no
+   tracking, so the heading is read first.
+   ========================================================================== */
+.eyebrow, .kicker, .side-eyebrow, .promo-eyebrow {
+  text-transform: none;
+  letter-spacing: .005em;
+  font-family: var(--font-head);
+  font-style: italic;
+  font-weight: 400;
+  font-size: .86rem;
+}
+.eyebrow { gap: 0; margin-bottom: 12px; }
+.kicker { gap: 0; }
+.eyebrow::before, .kicker::before { content: none; }
+.slide .eyebrow { opacity: .74; }
+
+/* ============================================================
+   51. Shop pages: shell, listing, cart, checkout, admin.
+   Everything below uses the same tokens as the axis layer. No
+   new colour is introduced here; the look owns colour.
+   ============================================================ */
+
+/* ---------- Shared page furniture ---------- */
+.skip-link {
+  position: absolute; left: -999px; top: 0; z-index: 200;
+  background: var(--c-primary); color: var(--c-primary-ink);
+  padding: 10px 16px; font-size: .82rem; font-weight: 600;
+}
+.skip-link:focus { left: 8px; top: 8px; }
+
+.page-shell { padding-block: calc(22px * var(--sp)) calc(56px * var(--sp)); }
+.page-head { display: grid; gap: 10px; max-width: 74ch; margin-bottom: calc(22px * var(--sp)); }
+.page-head h1 { font-size: clamp(1.9rem, 3.4vw, 2.7rem); }
+.page-lead { color: var(--c-muted); font-size: .95rem; line-height: 1.7; max-width: 64ch; }
+
+.flash-wrap { display: grid; gap: 8px; margin-top: calc(16px * var(--sp)); }
+.flash {
+  margin: 0; padding: 12px 16px; font-size: .86rem; line-height: 1.5;
+  border: 1px solid var(--c-line); border-left: 3px solid var(--c-primary);
+  background: var(--c-surface); border-radius: var(--radius);
+}
+.flash-warn { border-left-color: var(--c-accent); }
+.flash-error { border-left-color: var(--c-sale); }
+
+.count:empty { display: none; }
+
+/* A select sits in the search shell where the prototype had a button. */
+select.search-cat-btn {
+  appearance: none; -webkit-appearance: none;
+  min-height: 40px; padding-inline: 12px 28px;
+  border: 0; border-right: 1px solid var(--c-line);
+  background: transparent; color: inherit; font: inherit; font-size: .8rem;
+  cursor: pointer;
+}
+select.search-cat-btn:focus-visible { outline-offset: -3px; }
+
+.empty-state {
+  display: grid; justify-items: center; gap: 12px; text-align: center;
+  padding: calc(48px * var(--sp)) 24px;
+  border: 1px dashed var(--c-line); border-radius: var(--radius-lg);
+  background: var(--c-surface);
+}
+.empty-state > .icon { width: 34px; height: 34px; stroke-width: 1.2; color: var(--c-muted); }
+.empty-state h1, .empty-state h2 { font-size: clamp(1.4rem, 2.4vw, 1.9rem); }
+.empty-state p { color: var(--c-muted); font-size: .92rem; max-width: 44ch; }
+
+.error-page { display: grid; gap: 14px; max-width: 62ch; }
+.error-page h1 { font-size: clamp(1.9rem, 3.6vw, 2.8rem); }
+.error-actions { margin-top: 6px; }
+.search-error { display: flex; gap: 8px; margin-top: 18px; max-width: 460px; }
+.search-error input { flex: 1 1 auto; min-width: 0; }
+
+/* ---------- Listing: filters + grid ---------- */
+.listing {
+  display: grid; grid-template-columns: 248px minmax(0, 1fr);
+  gap: calc(28px * var(--sp)); align-items: start;
+}
+.listing-main { min-width: 0; }
+
+.filter-panel {
+  position: sticky; top: 16px;
+  border: 1px solid var(--c-line); border-radius: var(--radius-lg);
+  background: var(--c-surface); overflow: hidden;
+}
+.filter-summary {
+  display: flex; align-items: center; gap: 9px;
+  min-height: 48px; padding: 0 16px; cursor: pointer;
+  font-size: .78rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+  border-bottom: 1px solid var(--c-line); list-style: none;
+}
+.filter-summary::-webkit-details-marker { display: none; }
+.filter-summary .icon { width: 16px; height: 16px; color: var(--c-muted); }
+.filter-panel:not([open]) .filter-summary { border-bottom: 0; }
+
+.filter-form { display: grid; gap: calc(18px * var(--sp)); padding: 16px; }
+.filter-group { border: 0; margin: 0; padding: 0; min-width: 0; }
+.filter-group legend {
+  padding: 0; margin-bottom: 9px;
+  font-size: .7rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--c-muted);
+}
+.price-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.field { display: grid; gap: 6px; min-width: 0; }
+.field input, .field select, .field textarea {
+  width: 100%; min-height: 44px; padding: 10px 12px;
+  font: inherit; font-size: .88rem; color: var(--c-ink);
+  background: var(--c-bg); border: 1px solid var(--c-line); border-radius: var(--radius);
+}
+.field textarea { resize: vertical; }
+.field input:focus-visible, .field select:focus-visible, .field textarea:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 1px; }
+.field-note { color: var(--c-muted); font-size: .76rem; line-height: 1.5; }
+.field-optional { font-weight: 500; color: var(--c-muted); text-transform: none; letter-spacing: 0; }
+.field-error { color: var(--c-sale); font-size: .78rem; }
+.field.has-error input, .field.has-error textarea, .field.has-error select { border-color: var(--c-sale); }
+
+.check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: .86rem; cursor: pointer; }
+.check input { width: 18px; height: 18px; accent-color: var(--c-primary); }
+
+.filter-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.filter-actions .btn { flex: 1 1 auto; }
+
+.listing-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  padding-bottom: 14px; margin-bottom: calc(18px * var(--sp));
+  border-bottom: 1px solid var(--c-line);
+}
+.listing-count { font-size: .8rem; color: var(--c-muted); font-variant-numeric: tabular-nums; }
+
+.active-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 16px; }
+.chips-label { font-size: .7rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--c-muted); }
+.chip-remove { gap: 7px; text-decoration: none; }
+.chip-remove .icon { width: 12px; height: 12px; opacity: .6; }
+.chip-remove:hover .icon { opacity: 1; }
+
+.pager { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; margin-top: calc(32px * var(--sp)); }
+.pager-list { display: flex; align-items: center; gap: 4px; }
+.pager-num {
+  display: grid; place-items: center; min-width: 44px; min-height: 44px; padding: 0 10px;
+  font-size: .84rem; font-variant-numeric: tabular-nums;
+  border: 1px solid var(--c-line); border-radius: var(--radius);
+}
+.pager-num:hover { border-color: var(--c-ink); }
+.pager-num.is-current { background: var(--c-primary); color: var(--c-primary-ink); border-color: var(--c-primary); font-weight: 700; }
+.pager-step { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; font-size: .82rem; font-weight: 600; }
+.pager-step .icon { width: 15px; height: 15px; }
+.pager-step.is-off { color: var(--c-muted); opacity: .5; }
+.pager-gap { padding: 0 4px; color: var(--c-muted); }
+
+/* ---------- Product: options, stock, buy ---------- */
+.chip-input { position: absolute; width: 1px; height: 1px; opacity: 0; margin: 0; pointer-events: none; }
+.chip-input + .chip { cursor: pointer; }
+.chip-input:checked + .chip {
+  border-color: var(--c-ink); color: var(--c-ink);
+  box-shadow: inset 0 0 0 1px var(--c-ink); font-weight: 600;
+}
+.chip-input:focus-visible + .chip { outline: 3px solid var(--c-focus); outline-offset: 2px; }
+
+.buy-form { display: grid; gap: calc(16px * var(--sp)); margin-block: calc(16px * var(--sp)); }
+.pdp-variants { display: grid; gap: calc(14px * var(--sp)); }
+.pdp-stock-note.is-in { color: var(--c-ink); }
+.pdp-stock-note.is-out, .pdp-stock-note.is-backorder { color: var(--c-sale); }
+.pdp-stock-note.is-backorder { color: var(--c-muted); }
+.pdp-out {
+  margin-block: 16px; padding: 14px 16px; font-size: .88rem;
+  border: 1px dashed var(--c-line); border-radius: var(--radius); color: var(--c-muted);
+}
+.pdp-delivery-note { display: flex; align-items: center; gap: 8px; font-size: .78rem; color: var(--c-muted); margin-bottom: 6px; }
+.pdp-delivery-note .icon { width: 15px; height: 15px; }
+.pdp-help { margin-top: 10px; }
+.pdp-facts { display: grid; gap: 7px; margin-top: 16px; }
+.pdp-facts li {
+  position: relative; padding-left: 18px; font-size: .78rem; color: var(--c-muted);
+}
+.pdp-facts li::before {
+  content: ""; position: absolute; left: 0; top: .52em;
+  width: 7px; height: 7px; border: 1px solid var(--c-accent); border-radius: 50%;
+}
+
+/* ---------- Cart ---------- */
+.cart-layout {
+  display: grid; grid-template-columns: minmax(0, 1fr) 340px;
+  gap: calc(32px * var(--sp)); align-items: start;
+}
+.cart-lines { border-top: 1px solid var(--c-line); }
+.cart-head {
+  display: grid; grid-template-columns: 96px minmax(0, 1fr) 88px 128px 100px auto;
+  gap: 14px; padding: 10px 0;
+  font-size: .68rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--c-muted);
+}
+.cart-head span:first-child { grid-column: span 2; }
+.cart-line {
+  display: grid; grid-template-columns: 96px minmax(0, 1fr) 88px 128px 100px auto;
+  gap: 14px; align-items: center;
+  padding: calc(16px * var(--sp)) 0; border-top: 1px solid var(--c-line);
+}
+.cart-thumb { display: block; border-radius: var(--radius); overflow: hidden; }
+.cart-thumb .ph { display: block; aspect-ratio: 1 / 1; }
+.cart-name { font-size: 1rem; line-height: 1.3; }
+.cart-name a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.cart-meta { margin-top: 4px; font-size: .78rem; color: var(--c-muted); }
+.cart-price, .cart-line-total { font-size: .9rem; font-variant-numeric: tabular-nums; }
+.cart-line-total { font-weight: 600; }
+.cart-qty { display: flex; flex-wrap: wrap; gap: 6px; }
+.cart-qty-input {
+  width: 64px; min-height: 44px; padding: 6px 8px; text-align: center;
+  font: inherit; font-size: .86rem; font-variant-numeric: tabular-nums;
+  border: 1px solid var(--c-line); border-radius: var(--radius); background: var(--c-bg);
+}
+.cart-qty-save {
+  min-height: 44px; padding: 0 10px; font-size: .74rem; font-weight: 600;
+  border: 1px solid var(--c-line); border-radius: var(--radius); background: var(--c-surface); cursor: pointer;
+}
+.cart-qty-save:hover { border-color: var(--c-ink); }
+.cart-remove .link-button { color: var(--c-muted); font-size: .74rem; }
+.cart-remove .link-button:hover { color: var(--c-sale); }
+
+.cart-summary, .checkout-summary {
+  position: sticky; top: 16px;
+  display: grid; gap: 14px;
+  padding: calc(20px * var(--sp)); border: 1px solid var(--c-line);
+  border-radius: var(--radius-lg); background: var(--c-surface);
+}
+.summary-title { font-size: 1.05rem; }
+.coupon-form { display: grid; gap: 8px; }
+.coupon-row { display: flex; gap: 8px; }
+.coupon-row input {
+  flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 8px 12px;
+  font: inherit; font-size: .86rem; text-transform: uppercase;
+  border: 1px solid var(--c-line); border-radius: var(--radius); background: var(--c-bg);
+}
+.coupon-row .btn { flex: 0 0 auto; }
+.coupon-applied {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 12px; font-size: .82rem;
+  border: 1px solid var(--c-line); border-radius: var(--radius); background: var(--c-soft);
+}
+.coupon-applied p { color: var(--c-muted); }
+.totals { display: grid; gap: 9px; margin: 0; }
+.totals > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: .86rem; }
+.totals dt { color: var(--c-muted); }
+.totals dd { margin: 0; font-variant-numeric: tabular-nums; }
+.totals-discount dd { color: var(--c-sale); }
+.totals-grand { padding-top: 11px; border-top: 1px solid var(--c-line); font-size: 1rem; }
+.totals-grand dt { color: var(--c-ink); font-weight: 600; }
+.totals-grand dd { font-weight: 700; font-size: 1.15rem; }
+.free-note { font-size: .76rem; color: var(--c-muted); }
+.cart-continue { justify-content: center; }
+.cart-note { font-size: .74rem; color: var(--c-muted); line-height: 1.6; }
+.link-button {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px;
+  padding: 0; border: 0; background: none; font: inherit; font-size: .8rem;
+  text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+.link-button .icon { width: 12px; height: 12px; }
+
+/* ---------- Checkout and confirmation ---------- */
+.checkout-layout {
+  display: grid; grid-template-columns: minmax(0, 1fr) 380px;
+  gap: calc(32px * var(--sp)); align-items: start;
+}
+.checkout-form { display: grid; gap: calc(18px * var(--sp)); }
+.co-panel {
+  display: grid; gap: 14px; margin: 0; min-width: 0;
+  padding: calc(20px * var(--sp)); border: 1px solid var(--c-line);
+  border-radius: var(--radius-lg); background: var(--c-surface);
+}
+.co-panel legend {
+  padding: 0 8px; font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+}
+.pay-choice { display: grid; gap: 8px; }
+.pay-mark {
+  display: inline-flex; align-items: center; min-height: 34px; padding: 0 12px;
+  justify-self: start; font-size: .78rem; font-weight: 600;
+  border: 1px solid var(--c-line); border-radius: var(--radius); background: var(--c-soft);
+}
+.co-actions { display: grid; gap: 10px; justify-items: center; }
+.form-status { margin: 0; padding: 10px 12px; font-size: .84rem; border-radius: var(--radius); }
+.form-status.is-error { border: 1px solid var(--c-sale); color: var(--c-sale); }
+.form-status.is-ok { border: 1px solid var(--c-line); background: var(--c-soft); }
+.co-items { display: grid; gap: 12px; }
+.co-item { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 12px; align-items: center; }
+.co-thumb { display: block; aspect-ratio: 1/1; border-radius: var(--radius); }
+.co-item-name { font-size: .88rem; font-weight: 600; }
+.co-item-meta { font-size: .76rem; color: var(--c-muted); }
+.co-item-price { font-size: .86rem; font-variant-numeric: tabular-nums; }
+
+.order-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: calc(28px * var(--sp)); align-items: start; }
+.order-main { display: grid; gap: 18px; }
+.order-side { padding: calc(20px * var(--sp)); border: 1px solid var(--c-line); border-radius: var(--radius-lg); background: var(--c-surface); }
+.order-address { font-style: normal; font-size: .88rem; line-height: 1.7; color: var(--c-muted); }
+.order-note, .order-keep { font-size: .78rem; color: var(--c-muted); margin-top: 10px; }
+.order-keep { margin-bottom: 16px; }
+
+/* ---------- Responsive: listing, cart, checkout ---------- */
+@media (max-width: 1100px) {
+  .listing { grid-template-columns: 220px minmax(0, 1fr); }
+  .cart-layout { grid-template-columns: minmax(0, 1fr) 300px; }
+  .checkout-layout { grid-template-columns: minmax(0, 1fr) 320px; }
+}
+@media (max-width: 980px) {
+  .listing { grid-template-columns: 1fr; }
+  .filter-panel { position: static; }
+  .cart-layout, .checkout-layout, .order-grid { grid-template-columns: 1fr; }
+  .cart-summary, .checkout-summary { position: static; }
+}
+@media (max-width: 760px) {
+  .cart-head { display: none; }
+  .cart-line {
+    grid-template-columns: 76px minmax(0, 1fr);
+    grid-auto-rows: auto; gap: 6px 14px; align-items: start;
+  }
+  .cart-thumb { grid-row: span 4; }
+  .cart-info, .cart-price, .cart-line-total, .cart-qty, .cart-remove { grid-column: 2; }
+  .cart-price { font-size: .82rem; color: var(--c-muted); }
+  .cart-line-total::before { content: attr(data-label) ": "; color: var(--c-muted); font-weight: 400; }
+  .cart-remove .link-button { min-height: 36px; }
+  .pager-step { padding: 0 6px; }
+  .pager-step .icon + *, .pager-step { font-size: .78rem; }
+}
+@media (max-width: 520px) {
+  .filter-form { padding: 14px; }
+  .filter-actions .btn { width: 100%; }
+}
+
+/* ============================================================
+   52. Admin: the Appearance screen. Its own neutral look; the
+   storefront tokens only reach it through the preview iframe.
+   ============================================================ */
+
+html:not(.js) .hero-ctl { display: none; }
+.hero-main.is-single .hero-ctl { display: none; }
+
+.admin-body {
+  --a-ink: #15171c;
+  --a-muted: #5b6270;
+  --a-line: #e1e4ea;
+  --a-line-strong: #c9ced8;
+  --a-bg: #f4f5f7;
+  --a-surface: #ffffff;
+  --a-soft: #f7f8fa;
+  --a-accent: #1f5fbf;
+  --a-sale: #b42318;
+  background: var(--a-bg);
+  color: var(--a-ink);
+  font-size: 14px;
+}
+
+.admin-bar {
+  position: sticky; top: 0; z-index: 50;
+  background: var(--a-surface); border-bottom: 1px solid var(--a-line);
+}
+.admin-bar-in {
+  max-width: 1440px; margin-inline: auto; padding: 10px 24px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+}
+.admin-brand { display: flex; align-items: center; gap: 11px; font-weight: 600; }
+.admin-brand small { display: block; font-size: .72rem; font-weight: 500; color: var(--a-muted); letter-spacing: .08em; text-transform: uppercase; }
+.admin-brand-mark {
+  display: grid; place-items: center; width: 36px; height: 36px;
+  background: var(--a-ink); color: #fff; border-radius: 8px;
+  font-family: var(--font-head); font-size: 1.25rem;
+}
+.admin-bar-actions { display: flex; align-items: center; gap: 14px; }
+.admin-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 10px; font-size: .74rem; font-weight: 600;
+  border: 1px solid var(--a-line); border-radius: 999px;
+}
+.admin-chip .icon { width: 12px; height: 12px; }
+.admin-chip.is-draft { border-color: #e2b203; background: #fff8d9; color: #6b5300; }
+.admin-chip.is-saved { color: var(--a-muted); }
+.admin-link { font-size: .82rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+.admin-body .flash-wrap { max-width: 1440px; padding-inline: 24px; margin: 16px auto 0; }
+.admin-body .flash { background: var(--a-surface); border-color: var(--a-line); }
+
+.admin-main { max-width: 1440px; margin-inline: auto; padding: 22px 24px 48px; }
+.admin-head { max-width: 78ch; margin-bottom: 20px; }
+.admin-head h1 { font-size: clamp(1.7rem, 2.6vw, 2.2rem); font-family: var(--font-head); }
+.admin-body .kicker { font-size: .7rem; letter-spacing: .16em; text-transform: uppercase; color: var(--a-muted); }
+.admin-body .kicker::before { background: var(--a-line-strong); }
+.admin-intro { margin-top: 8px; color: var(--a-muted); font-size: .92rem; line-height: 1.65; }
+.admin-css-state {
+  display: inline-flex; align-items: center; gap: 7px; margin-top: 10px;
+  font-size: .76rem; color: var(--a-muted);
+}
+.admin-css-state .icon { width: 13px; height: 13px; color: #1a7f37; }
+
+.admin-grid { display: grid; grid-template-columns: minmax(0, 1fr) 520px; gap: 20px; align-items: start; }
+.admin-form { display: grid; gap: 14px; min-width: 0; }
+
+.admin-block {
+  margin: 0; min-width: 0;
+  padding: 16px 18px; background: var(--a-surface);
+  border: 1px solid var(--a-line); border-radius: 12px;
+}
+.admin-block legend { padding: 0; }
+.admin-block-head { margin-bottom: 12px; }
+.admin-block-head h2 { font-family: var(--font-body); font-size: 1rem; font-weight: 700; letter-spacing: 0; }
+.admin-block-head p { margin-top: 4px; color: var(--a-muted); font-size: .8rem; line-height: 1.5; }
+
+.starts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.start {
+  display: grid; gap: 3px; text-align: left; padding: 10px 12px;
+  background: var(--a-soft); border: 1px solid var(--a-line); border-radius: 9px;
+  font: inherit; color: inherit; cursor: pointer;
+}
+.start:hover { border-color: var(--a-line-strong); background: #fff; }
+.start-name { font-weight: 600; font-size: .84rem; }
+.start-note { font-size: .74rem; color: var(--a-muted); line-height: 1.45; }
+
+.ax-legend { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; width: 100%; padding: 0; }
+.ax-title { font-weight: 700; font-size: .88rem; }
+.ax-current {
+  font-size: .72rem; font-weight: 600; letter-spacing: .04em;
+  padding: 2px 8px; border-radius: 999px; background: var(--a-soft); border: 1px solid var(--a-line);
+  color: var(--a-muted);
+}
+.admin-help { margin: 3px 0 10px; font-size: .76rem; color: var(--a-muted); line-height: 1.5; }
+.ax-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 6px; }
+.opt-input { position: absolute; width: 1px; height: 1px; opacity: 0; margin: 0; pointer-events: none; }
+.opt {
+  display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 7px 10px;
+  font-size: .8rem; line-height: 1.25;
+  border: 1px solid var(--a-line); border-radius: 8px; background: var(--a-surface);
+  cursor: pointer;
+}
+.opt:hover { border-color: var(--a-line-strong); }
+.opt-input:checked + .opt { border-color: var(--a-ink); box-shadow: inset 0 0 0 1px var(--a-ink); font-weight: 600; }
+.opt-input:focus-visible + .opt { outline: 2px solid var(--a-accent); outline-offset: 2px; }
+.opt-swatch {
+  flex: 0 0 auto; width: 22px; height: 22px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--sw1, #888) 0 52%, var(--sw2, #ccc) 52% 100%);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .15), 0 0 0 3px var(--sw3, #fff);
+}
+.ax-reset {
+  display: inline-flex; align-items: center; gap: 5px; margin-top: 10px;
+  min-height: 36px; padding: 0 6px; border: 0; background: none;
+  font: inherit; font-size: .75rem; color: var(--a-muted);
+  text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+.ax-reset .icon { width: 12px; height: 12px; }
+.ax-reset:hover { color: var(--a-ink); }
+
+.colors { display: grid; gap: 0; }
+.color-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center;
+  padding: 10px 0; border-top: 1px solid var(--a-line);
+}
+.color-row:first-child { border-top: 0; }
+.color-name { font-size: .82rem; font-weight: 600; }
+.color-note { font-size: .74rem; color: var(--a-muted); margin-top: 2px; }
+.color-palette { font-size: .7rem; color: var(--a-muted); margin-top: 3px; }
+.color-palette code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.color-inputs { display: flex; align-items: flex-end; gap: 6px; }
+.color-picker {
+  width: 46px; height: 44px; padding: 3px;
+  border: 1px solid var(--a-line); border-radius: 8px; background: var(--a-surface); cursor: pointer;
+}
+.color-hex { display: grid; gap: 3px; font-size: .68rem; color: var(--a-muted); }
+.color-hex input {
+  width: 104px; min-height: 44px; padding: 8px 10px;
+  font: inherit; font-size: .8rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  border: 1px solid var(--a-line); border-radius: 8px; background: var(--a-surface);
+}
+.color-reset {
+  display: grid; place-items: center; width: 44px; height: 44px;
+  border: 1px solid var(--a-line); border-radius: 8px; background: var(--a-surface);
+  color: var(--a-muted); cursor: pointer;
+}
+.color-reset span { display: none; }
+.color-reset:hover { color: var(--a-ink); border-color: var(--a-line-strong); }
+.color-reset .icon { width: 14px; height: 14px; }
+
+.contrast-list { display: grid; gap: 2px; }
+.contrast-row {
+  display: grid; grid-template-columns: 36px minmax(0, 1fr) 62px 46px;
+  gap: 8px; align-items: center; padding: 6px 0; font-size: .78rem;
+  border-top: 1px solid var(--a-line);
+}
+.contrast-row:first-child { border-top: 0; }
+.contrast-chip {
+  display: grid; place-items: center; width: 30px; height: 30px; border-radius: 6px;
+  background: var(--bg, #fff); color: var(--fg, #000);
+  border: 1px solid var(--a-line); font-weight: 700; font-size: .72rem;
+}
+.contrast-name { color: var(--a-muted); }
+.contrast-ratio { font-variant-numeric: tabular-nums; text-align: right; }
+.contrast-state { text-align: right; color: #1a7f37; font-weight: 600; }
+.contrast-row.is-fail .contrast-state { color: var(--a-sale); }
+.contrast-row.is-fail .contrast-ratio { color: var(--a-sale); }
+.contrast-warn {
+  margin-top: 12px; padding: 12px 14px; font-size: .8rem;
+  border: 1px solid #f1b5ae; border-left: 3px solid var(--a-sale);
+  border-radius: 8px; background: #fff6f5;
+}
+.contrast-warn p { margin-bottom: 8px; }
+.contrast-warn-pairs { color: var(--a-muted); font-size: .76rem; }
+
+.admin-save {
+  position: sticky; bottom: 0; z-index: 20;
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 12px 14px; background: var(--a-surface);
+  border: 1px solid var(--a-line); border-radius: 12px;
+  box-shadow: 0 -6px 18px -14px rgba(15, 20, 30, .4);
+}
+.admin-save .btn { min-height: 42px; }
+.admin-save .link-button { margin-left: auto; color: var(--a-muted); }
+
+.admin-body .btn-primary { background: var(--a-ink); color: #fff; border-color: var(--a-ink); }
+.admin-body .btn-ghost { background: var(--a-surface); border-color: var(--a-line-strong); color: var(--a-ink); }
+
+.admin-preview {
+  position: sticky; top: 74px;
+  padding: 16px; background: var(--a-surface);
+  border: 1px solid var(--a-line); border-radius: 12px; min-width: 0;
+}
+.preview-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.preview-head h2 { font-family: var(--font-body); font-size: .95rem; font-weight: 700; }
+.preview-tools { display: flex; gap: 6px; flex-wrap: wrap; }
+.seg { display: inline-flex; padding: 2px; border: 1px solid var(--a-line); border-radius: 8px; background: var(--a-soft); }
+.seg-btn {
+  min-height: 34px; padding: 0 9px; border: 0; border-radius: 6px; background: transparent;
+  font: inherit; font-size: .72rem; color: var(--a-muted); cursor: pointer;
+}
+.seg-btn.is-active { background: var(--a-surface); color: var(--a-ink); font-weight: 600; box-shadow: 0 1px 2px rgba(16, 24, 40, .1); }
+.preview-note { margin-top: 8px; font-size: .74rem; color: var(--a-muted); }
+.preview-stage {
+  margin-top: 10px; padding: 10px; border-radius: 10px;
+  background: #e7e9ee; overflow: auto; max-height: 640px;
+}
+.preview-frame-wrap { display: flex; justify-content: center; width: 100%; }
+.preview-frame { display: none; border: 0; background: #fff; width: 100%; height: 600px; }
+.preview-frame-wrap.is-home .preview-frame[data-preview="home"] { display: block; }
+.preview-frame-wrap.is-product .preview-frame[data-preview="product"] { display: block; }
+.preview-frame-wrap[data-device="375"] .preview-frame { width: 375px; height: 720px; }
+.preview-frame-wrap[data-device="768"] .preview-frame { width: 768px; height: 1000px; zoom: .58; }
+.preview-frame-wrap[data-device="1280"] .preview-frame { width: 1280px; height: 1440px; zoom: .37; }
+.preview-discard { margin-top: 10px; }
+.preview-discard .link-button { color: var(--a-muted); }
+
+.admin-recipe { margin-top: 20px; }
+.recipe-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.recipe-out, .recipe-in { display: grid; gap: 8px; min-width: 0; }
+.recipe-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.recipe-bar h3 { font-family: var(--font-body); font-size: .82rem; font-weight: 700; }
+.copy-btn {
+  min-height: 34px; padding: 0 10px; font: inherit; font-size: .74rem; font-weight: 600;
+  border: 1px solid var(--a-line); border-radius: 7px; background: var(--a-surface); cursor: pointer;
+}
+.recipe-json, .recipe-in textarea {
+  width: 100%; padding: 12px; resize: vertical;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .72rem; line-height: 1.55;
+  border: 1px solid var(--a-line); border-radius: 9px; background: var(--a-soft); color: var(--a-ink);
+}
+.recipe-in textarea { min-height: 190px; background: var(--a-surface); }
+.recipe-preview { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; font-size: .74rem; }
+.recipe-preview div { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--a-line); }
+.recipe-preview dt { color: var(--a-muted); }
+.recipe-preview dd { margin: 0; font-weight: 600; }
+.recipe-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+@media (max-width: 1240px) {
+  .admin-grid { grid-template-columns: 1fr; }
+  .admin-preview { position: static; }
+  .preview-stage { max-height: none; }
+}
+@media (max-width: 720px) {
+  .admin-bar-in, .admin-main { padding-inline: 14px; }
+  .admin-main { padding-top: 16px; }
+  .starts, .recipe-grid { grid-template-columns: 1fr; }
+  .color-row { grid-template-columns: 1fr; }
+  .color-inputs { flex-wrap: wrap; }
+  .admin-save { position: static; }
+  .preview-frame-wrap[data-device="768"] .preview-frame,
+  .preview-frame-wrap[data-device="1280"] .preview-frame { zoom: 1; max-width: 100%; }
+  .preview-frame-wrap[data-device="768"] .preview-frame { height: 640px; }
+  .preview-frame-wrap[data-device="1280"] .preview-frame { height: 640px; }
+}
+
+@media (max-width: 560px) {
+  /* The brand plus both header actions do not fit on a phone; give the
+     actions their own row instead of letting every label break in two. */
+  .admin-bar-in { flex-wrap: wrap; row-gap: 8px; }
+  .admin-bar-actions { width: 100%; justify-content: space-between; }
+  .admin-chip, .admin-link { white-space: nowrap; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .start, .opt, .seg-btn, .admin-save { transition: none; }
+}

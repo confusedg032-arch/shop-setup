@@ -1,0 +1,11 @@
+CREATE TABLE IF NOT EXISTS content_images (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  path_large VARCHAR(255) NOT NULL,
+  path_medium VARCHAR(255) NOT NULL,
+  path_thumb VARCHAR(255) NOT NULL,
+  width INT NOT NULL,
+  height INT NOT NULL,
+  alt_text VARCHAR(255) NOT NULL DEFAULT '',
+  created_at DATETIME NOT NULL,
+  PRIMARY KEY (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

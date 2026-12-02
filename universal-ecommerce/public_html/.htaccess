@@ -1,0 +1,39 @@
+# Base rules for the whole site.
+Options -Indexes
+
+# Storefront: clean URLs through one front controller. Real files and folders are served as they are;
+# /api/, /admin/, /assets/, /uploads/ and /install/ keep their own rules and are never sent to index.php.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(api|admin|assets|uploads|install)(/|$) - [L]
+    RewriteRule ^index\.php$ - [L]
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+    RewriteRule ^ index.php [L]
+</IfModule>
+
+# Versioned storefront assets may be cached for a year; HTML is always revalidated.
+<IfModule mod_headers.c>
+    <FilesMatch "\.(css|js|woff2|woff|ttf|png|jpg|jpeg|webp|svg|gif|ico)$">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
+    <FilesMatch "\.(php|html)$">
+        Header set Cache-Control "no-cache"
+    </FilesMatch>
+</IfModule>
+
+<IfModule mod_autoindex.c>
+    IndexIgnore *
+</IfModule>
+
+# Never serve settings, logs, dumps or lock files, wherever they are.
+<FilesMatch "(^\.env.*|\.(log|sql|lock|bak|ini|md)$|^composer\.(json|lock)$)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>

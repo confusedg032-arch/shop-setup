@@ -1,0 +1,58 @@
+# Static theme files and fonts live here (task 12). Nothing in this folder may ever run as a program, and folders cannot be listed.
+# Keep this file. Do not remove it when uploading the site.
+Options -Indexes -ExecCGI -Includes
+<IfModule mod_autoindex.c>
+    IndexIgnore *
+</IfModule>
+
+# Switch PHP off for this folder, whichever way PHP is attached.
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php7.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php8.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_mime.c>
+    RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .php8 .pht .phar .cgi .pl .py .sh .shtml
+    RemoveType .php .phtml .php3 .php4 .php5 .php7 .php8 .pht .phar
+    AddType font/woff2 .woff2
+    AddType text/css .css
+</IfModule>
+<IfModule mod_rewrite.c>
+    RewriteEngine Off
+</IfModule>
+
+# Allow-list: refuse every file, then allow only the style sheet, the fonts and the licence texts by name.
+<IfModule mod_authz_core.c>
+    <FilesMatch ".*">
+        Require all denied
+    </FilesMatch>
+    <FilesMatch "\.(css|woff2|txt)$">
+        Require all granted
+    </FilesMatch>
+</IfModule>
+<IfModule !mod_authz_core.c>
+    <FilesMatch ".*">
+        Order allow,deny
+        Deny from all
+    </FilesMatch>
+    <FilesMatch "\.(css|woff2|txt)$">
+        Order allow,deny
+        Allow from all
+    </FilesMatch>
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    # theme.css is checked again on every visit (the page links it with ?v=<version>, so a changed look is picked up at once).
+    <FilesMatch "^theme\.css$">
+        Header set Cache-Control "no-cache"
+    </FilesMatch>
+    # Fonts never change under the same name.
+    <FilesMatch "\.woff2$">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
+</IfModule>

@@ -1,0 +1,17 @@
+# Downloaded toolchains (about 1.5 GB): PHP with GD/JPEG/WebP and MariaDB 11.4.
+# Re-download them next to tools/ before running tools/start-db.sh or tools/start-web.sh.
+tools/php/
+tools/phpbulk/
+tools/php.tar.gz
+tools/php-bulk.tar.gz
+tools/mariadb-*/
+tools/mariadb.tar.gz
+
+# Local database files and runtime state
+dbdata/
+web.log
+web.pid
+web-php-errors.log
+
+# Machine-specific settings (database credentials, APP_URL)
+universal-ecommerce/private/.env

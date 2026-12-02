@@ -1,0 +1,20 @@
+CREATE TABLE IF NOT EXISTS coupons (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  code VARCHAR(30) NOT NULL,
+  discount_type VARCHAR(10) NOT NULL,
+  discount_value DECIMAL(12,2) NOT NULL,
+  min_subtotal DECIMAL(12,2) NULL DEFAULT NULL,
+  max_discount DECIMAL(12,2) NULL DEFAULT NULL,
+  usage_limit INT UNSIGNED NULL DEFAULT NULL,
+  per_customer_limit INT UNSIGNED NULL DEFAULT NULL,
+  used_count INT UNSIGNED NOT NULL DEFAULT 0,
+  starts_at DATETIME NULL DEFAULT NULL,
+  ends_at DATETIME NULL DEFAULT NULL,
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
+  description VARCHAR(255) NOT NULL DEFAULT '',
+  created_at DATETIME NOT NULL,
+  updated_at DATETIME NOT NULL,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_coupons_code (code),
+  KEY idx_coupons_active (is_active, starts_at, ends_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci

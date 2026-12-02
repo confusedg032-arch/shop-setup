@@ -1,0 +1,18 @@
+Options -Indexes -MultiViews
+DirectoryIndex index.php
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    # Send every /api/v1/... request to the front controller.
+    RewriteCond %{REQUEST_URI} !/index\.php$
+    RewriteRule ^ index.php [L]
+</IfModule>
+
+# Task 04: photo uploads. The shop accepts photos up to 5 MB; PHP must let the whole request through.
+<IfModule mod_php.c>
+    php_value upload_max_filesize 6M
+    php_value post_max_size 8M
+</IfModule>
+<IfModule mod_php8.c>
+    php_value upload_max_filesize 6M
+    php_value post_max_size 8M
+</IfModule>

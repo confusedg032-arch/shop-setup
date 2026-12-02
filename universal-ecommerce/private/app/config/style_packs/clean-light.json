@@ -1,0 +1,29 @@
+{
+  "id": "clean-light",
+  "name": "Clean light",
+  "description": "White and calm. Blue buttons, thin borders, plenty of room.",
+  "reference_note": "",
+  "tokens": {
+    "colors": {
+      "background": "#ffffff",
+      "surface": "#f6f7f9",
+      "text": "#1a1d23",
+      "muted": "#525a66",
+      "primary": "#1d4ed8",
+      "on_primary": "#ffffff",
+      "accent": "#b4232a",
+      "border": "#d9dde3",
+      "success": "#1a7f4b",
+      "warning": "#a15c00",
+      "danger": "#b4232a"
+    },
+    "heading_font": "dm-sans",
+    "body_font": "dm-sans",
+    "radius": "soft",
+    "density": "comfortable",
+    "shadow": "soft",
+    "button_style": "solid",
+    "card_style": "bordered",
+    "header_style": "simple"
+  }
+}

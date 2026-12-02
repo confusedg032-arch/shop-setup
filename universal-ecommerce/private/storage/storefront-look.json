@@ -1,0 +1,16 @@
+{
+    "axes": {
+        "palette": "atelier",
+        "type": "serif",
+        "radius": "sharp",
+        "nav": "single",
+        "search": "inline",
+        "hero": "boxed",
+        "card": "bordered",
+        "pdp": "gallery-left",
+        "ratio": "square",
+        "density": "regular",
+        "cols": "4"
+    },
+    "colors": {}
+}
