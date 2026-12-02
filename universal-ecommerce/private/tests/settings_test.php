@@ -57,7 +57,7 @@ App::useForTesting($pdo, $settings);
 // ============================================================ 1. the real registry
 echo "\n1. The real registry\n";
 $real = Registry::load();
-check('thirteen groups: shop, delivery, seo, chat, appearance, security, payments, providers, telegram, email, whatsapp, messenger, alerts (F3 added providers)', array_keys($real->groups()) === ['shop', 'delivery', 'seo', 'chat', 'appearance', 'security', 'payments', 'providers', 'telegram', 'email', 'whatsapp', 'messenger', 'alerts']);
+check('fourteen groups: shop, delivery, seo, chat, appearance, security, payments, providers, messages, telegram, email, whatsapp, messenger, alerts (F4 added messages)', array_keys($real->groups()) === ['shop', 'delivery', 'seo', 'chat', 'appearance', 'security', 'payments', 'providers', 'messages', 'telegram', 'email', 'whatsapp', 'messenger', 'alerts']);
 $permOk = true;
 foreach ($real->groups() as $name => $g) {
     $permOk = $permOk && Permissions::isKnown($g['permission']);
@@ -232,7 +232,7 @@ echo "\n8. Permissions and login\n";
 $ownerAuth = ['user' => ['id' => 1, 'role' => 'owner'], 'permissions' => Permissions::all(), 'csrf' => 'x'];
 $staffAuth = ['user' => ['id' => 2, 'role' => 'staff'], 'permissions' => Permissions::forRole('staff'), 'csrf' => 'x'];
 [$st, $p] = call(fn() => SettingsController::index([], $ownerAuth));
-check('owner sees all thirteen groups', $st === 200 && count($p['data']['groups']) === 13);
+check('owner sees all fourteen groups', $st === 200 && count($p['data']['groups']) === 14);
 [$st, $p] = call(fn() => SettingsController::index([], $staffAuth));
 check('staff sees no group (empty list)', $st === 200 && $p['data']['groups'] === []);
 foreach (array_keys($real->groups()) as $g) {

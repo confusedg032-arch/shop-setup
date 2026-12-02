@@ -35,6 +35,7 @@ return [
         'appearance' => ['label' => 'Appearance', 'help' => 'The look of your shop: style pack, colours, fonts, menus, announcement bar, social links and footer text.', 'permission' => 'appearance.manage', 'order' => 45],
         'payments' => ['label' => 'Payments', 'help' => 'How customers can pay: cash on delivery, bKash and Nagad.', 'permission' => 'payments.settings', 'order' => 55],
         'providers' => ['label' => 'Courier and SMS', 'help' => 'The outside services that book parcels and send text messages.', 'permission' => 'settings.manage', 'order' => 56],
+        'messages' => ['label' => 'Customer messages', 'help' => 'The words customers get by SMS, WhatsApp and one-click links. Leave one empty to use the standard text.', 'permission' => 'settings.manage', 'order' => 57],
         'security' => ['label' => 'Security', 'help' => 'How long an admin can stay signed in.', 'permission' => 'settings.manage', 'order' => 50],
     ],
 
@@ -169,5 +170,15 @@ return [
         'sms_provider' => ['group' => 'providers', 'label' => 'SMS gateway', 'help' => 'Which SMS service sends your text messages. Choose none to keep sending switched off.', 'type' => 'choice', 'default' => '', 'choices' => ['' => 'None', 'fake' => 'Test SMS gateway (no message sent)']],
         'sms_api_key' => ['group' => 'providers', 'label' => 'SMS API key', 'help' => 'From your SMS gateway account. Keep it private.', 'type' => 'secret'],
         'sms_sender_id' => ['group' => 'providers', 'label' => 'SMS sender ID', 'help' => 'The name customers see as the sender, if your gateway needs one. Letters, digits and spaces only.', 'type' => 'text', 'default' => '', 'max' => 20, 'pattern' => '/^[A-Za-z0-9 ]{0,20}$/D', 'pattern_message' => 'Use letters, digits and spaces only.'],
+
+        // ---- Customer messages (foundation F4). The standard text, the length limit and the allowed placeholders
+        // live in App\Messages\Templates, so the form, the save check and the sender share one source. ----
+        'msg_order_confirmed' => \App\Messages\Templates::setting('order_confirmed', 'Sent when an order is placed. One SMS is 160 characters, so keep it short.'),
+        'msg_order_shipped' => \App\Messages\Templates::setting('order_shipped', 'Sent when you mark the order as on its way, with the courier name.'),
+        'msg_order_delivered' => \App\Messages\Templates::setting('order_delivered', 'Sent when you mark the order as delivered.'),
+        'msg_otp' => \App\Messages\Templates::setting('otp', 'The code a customer types to prove their phone number. Never add other details here.'),
+        'msg_cart_reminder' => \App\Messages\Templates::setting('cart_reminder', 'Sent to a customer who left items in the cart without ordering.'),
+        'msg_whatsapp_product' => \App\Messages\Templates::setting('whatsapp_product', 'The text that fills in when a customer taps Order on WhatsApp on a product page.'),
+        'msg_whatsapp_cart' => \App\Messages\Templates::setting('whatsapp_cart', 'The text that fills in when a customer taps Order on WhatsApp from the cart.'),
     ],
 ];
