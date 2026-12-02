@@ -107,14 +107,14 @@ $pdo->exec("INSERT INTO variant_option_values (variant_id, option_value_id, crea
 // ---- 2. look ----------------------------------------------------------------------------------------------------
 section('2. Look resolver');
 $defaults = Look::defaults();
-check('eleven axes', count(Look::axes()) === 11, (string) count(Look::axes()));
+check('fifteen axes', count(Look::axes()) === 15, (string) count(Look::axes()));
 [$axes, $errors] = Look::validateAxes(['palette' => 'nonsense'] + $defaults, true);
 check('an unknown option is refused in strict mode', $errors !== []);
 check('a refused value falls back to the default', $axes['palette'] === 'atelier');
 [$axes2, $errors2] = Look::validateAxes(['palette' => 'ocean', 'nav' => 'bottom', 'card' => 'list', 'cols' => '5']);
 check('a valid look passes', $errors2 === [] && $axes2['palette'] === 'ocean' && $axes2['cols'] === '5');
 $attrs = Look::attributes($axes2);
-check('every axis prints a data- attribute', substr_count($attrs, 'data-') === 11, (string) substr_count($attrs, 'data-'));
+check('every axis prints a data- attribute', substr_count($attrs, 'data-') === 15, (string) substr_count($attrs, 'data-'));
 check('attributes are escaped', str_contains(Look::attributes(['palette' => 'ocean'] + $defaults), 'data-palette="ocean"'));
 
 $t1 = Look::tokens($defaults);
@@ -141,8 +141,9 @@ check('the CSS block holds only colour properties', strlen(Look::css($t3)) > 0 &
 check('the version changes with the look', Look::version(['palette' => 'ocean'] + $defaults, []) !== Look::version($defaults, []));
 $refused = Look::save(['palette' => 'nope'] + $defaults, []);
 check('an invalid look is not written', !$refused['ok'] && Look::current()['axes']['palette'] === 'ocean');
-check('the palette CSS ships with every palette', count(Look::palettes()) === 14);
-foreach (['ruby' => 'fashion house', 'garden' => 'grocery', 'sky' => 'gadget shop'] as $id => $label) {
+check('the palette CSS ships with every palette', count(Look::palettes()) === 17);
+foreach (['ruby' => 'fashion house', 'garden' => 'grocery', 'sky' => 'gadget shop',
+             'plum' => 'gift shop', 'charcoal' => 'electronics store', 'ember' => 'sneaker shop'] as $id => $label) {
     $p = Look::palettes()[$id];
     check("the $label format keeps its text readable on the strip, nav, buttons and page",
         \App\Appearance\Contrast::ratio($p['nav-ink'], $p['nav']) >= Look::minContrast()
@@ -150,9 +151,21 @@ foreach (['ruby' => 'fashion house', 'garden' => 'grocery', 'sky' => 'gadget sho
         && \App\Appearance\Contrast::ratio($p['util-ink'], $p['util-bg']) >= Look::minContrast()
         && \App\Appearance\Contrast::ratio($p['ink'], $p['bg']) >= Look::minContrast());
 }
-check('the three shop formats are presets that fill every axis', array_reduce(['fashion-house', 'grocery', 'gadget-shop'],
+check('every preset fills every axis', array_reduce(array_keys(Look::presets()),
     fn(bool $c, string $id): bool => $c && count(Look::presets()[$id]['axes'] ?? []) === count(Look::axes()), true));
+check('the copied store formats are presets', array_reduce(['fashion-house', 'grocery', 'gadget-shop', 'gift-shop', 'electronics', 'sneaker-shop'],
+    fn(bool $c, string $id): bool => $c && isset(Look::presets()[$id]), true));
 check('the announcement strip above the nav exists', isset(Look::axes()['nav']['options']['band']));
+check('the dark header, round search, retail card and thumbnail rail exist',
+    isset(Look::axes()['nav']['options']['dark-bar']) && isset(Look::axes()['search']['options']['round-cta'])
+    && isset(Look::axes()['card']['options']['retail']) && isset(Look::axes()['pdp']['options']['thumbs-rail']));
+check('the page pieces are their own axes', array_reduce(['home', 'cats', 'listing', 'footer'],
+    fn(bool $c, string $axis): bool => $c && isset(Look::axes()[$axis]['options']), true)
+    && isset(Look::axes()['home']['options']['rows']) && isset(Look::axes()['cats']['options']['round'])
+    && isset(Look::axes()['listing']['options']['chips']) && isset(Look::axes()['footer']['options']['wordmark']));
+$formatAxes = Look::presets()['gift-shop']['axes'];
+check('a preset carries the page pieces too', ($formatAxes['home'] ?? '') === 'rows' && ($formatAxes['cats'] ?? '') === 'round'
+    && ($formatAxes['footer'] ?? '') === 'columns');
 Look::useFileForTesting(null);
 Look::save($defaults, []);
 
@@ -264,7 +277,7 @@ section('7. Pages render');
 $shop = Shop::make();
 $home = $shop->home();
 check('the empty shop renders its own page', str_contains($home, 'The shop is getting ready') && str_contains($home, '<html'));
-check('the layout prints the eleven axes', substr_count($home, 'data-') >= 11);
+check('the layout prints the fifteen axes', substr_count($home, 'data-') >= 15);
 check('the theme link comes first', strpos($home, '/assets/theme.css') < strpos($home, 'site/site.css'));
 $listing = $shop->listing(['mode' => 'all']);
 check('the listing shows published products', substr_count($listing, 'class="card"') === 4, (string) substr_count($listing, 'class="card"'));
