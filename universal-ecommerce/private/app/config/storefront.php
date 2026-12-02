@@ -18,13 +18,15 @@ return [
     'axes' => [
         'palette' => ['label' => 'Colours', 'attribute' => 'data-palette', 'help' => 'Sets the colour tokens only. Type, corners and layout are untouched.',
             'options' => ['atelier' => 'Atelier', 'ocean' => 'Ocean', 'graphite' => 'Graphite', 'sand' => 'Sand', 'crimson' => 'Crimson',
-                'rose' => 'Rose', 'walnut' => 'Walnut', 'leaf' => 'Leaf', 'flare' => 'Flare', 'mono' => 'Mono', 'ivory' => 'Ivory']],
+                'rose' => 'Rose', 'walnut' => 'Walnut', 'leaf' => 'Leaf', 'flare' => 'Flare', 'mono' => 'Mono', 'ivory' => 'Ivory',
+                'ruby' => 'Ruby', 'garden' => 'Garden', 'sky' => 'Sky']],
         'type' => ['label' => 'Type', 'attribute' => 'data-type', 'help' => 'The font pair and heading weight. Sizes stay the same.',
             'options' => ['serif' => 'Serif headings', 'sans' => 'Sans headings']],
         'radius' => ['label' => 'Corners', 'attribute' => 'data-radius', 'help' => 'Corner shape across cards, buttons, fields and dialogs.',
             'options' => ['sharp' => 'Sharp', 'soft' => 'Soft', 'round' => 'Round']],
         'nav' => ['label' => 'Navigation bar', 'attribute' => 'data-nav', 'help' => 'Where the category links sit and how the bar is built.',
-            'options' => ['single' => 'Single row', 'double' => 'Utility row above', 'stacked' => 'Centred stack', 'rail' => 'Side rail', 'bottom' => 'Bottom bar']],
+            'options' => ['single' => 'Single row', 'double' => 'Utility row above', 'stacked' => 'Centred stack', 'rail' => 'Side rail', 'bottom' => 'Bottom bar',
+                'band' => 'Announcement strip above']],
         'search' => ['label' => 'Search bar', 'attribute' => 'data-search', 'help' => 'The field, its shape and where it is placed.',
             'options' => ['inline' => 'Inline', 'pill-wide' => 'Wide pill', 'boxed-cta' => 'Boxed with button', 'underline' => 'Underline',
                 'top-bar' => 'Full-width band on top', 'inset-soft' => 'Soft inset', 'icon-expand' => 'Icon expands']],
@@ -67,6 +69,17 @@ return [
         'print' => ['label' => 'Print', 'note' => 'Black on white, upper-case heads, no decoration.',
             'axes' => ['palette' => 'mono', 'type' => 'sans', 'radius' => 'sharp', 'nav' => 'single', 'search' => 'top-bar', 'hero' => 'full-bleed',
                 'card' => 'borderless', 'pdp' => 'stacked-narrow', 'ratio' => 'wide', 'density' => 'regular', 'cols' => '4']],
+        // The three shop formats below come from the reference storefronts: a coloured announcement strip
+        // over a nav bar in the same colour, a boxed search with its button, round category plates and white cards.
+        'fashion-house' => ['label' => 'Fashion house', 'note' => 'Red strip and nav, boxed search, white cards.',
+            'axes' => ['palette' => 'ruby', 'type' => 'sans', 'radius' => 'soft', 'nav' => 'band', 'search' => 'boxed-cta', 'hero' => 'boxed',
+                'card' => 'bordered', 'pdp' => 'gallery-left', 'ratio' => 'square', 'density' => 'regular', 'cols' => '4']],
+        'grocery' => ['label' => 'Grocery', 'note' => 'Green strip, compact grid, raised cards.',
+            'axes' => ['palette' => 'garden', 'type' => 'sans', 'radius' => 'soft', 'nav' => 'band', 'search' => 'boxed-cta', 'hero' => 'boxed',
+                'card' => 'elevated', 'pdp' => 'gallery-sticky', 'ratio' => 'square', 'density' => 'compact', 'cols' => '4']],
+        'gadget-shop' => ['label' => 'Gadget shop', 'note' => 'Blue strip, full-width banner, bordered cards.',
+            'axes' => ['palette' => 'sky', 'type' => 'sans', 'radius' => 'soft', 'nav' => 'band', 'search' => 'boxed-cta', 'hero' => 'full-bleed',
+                'card' => 'bordered', 'pdp' => 'gallery-left', 'ratio' => 'square', 'density' => 'regular', 'cols' => '4']],
     ],
 
     // Colour only. No palette sets a font, a radius or a layout value.
@@ -115,6 +128,22 @@ return [
             'bg' => '#fcfaf6', 'surface' => '#ffffff', 'soft' => '#f6f1e8', 'band' => '#f1eade', 'ink' => '#1e1b18',
             'muted' => '#756d63', 'line' => '#e8ddcb', 'focus' => '#8c6a3f', 'price' => '#1e1b18', 'nav' => '#ffffff',
             'nav-ink' => '#1e1b18', 'footer-bg' => '#1e1b18', 'footer-ink' => '#fcfaf6', 'slide' => '#efe6d6', 'slide-ink' => '#1e1b18']),
+        // Shop formats: the accent is the reference shop's colour darkened until white text on it passes 4.5:1.
+        'ruby' => $palette(['primary' => '#d81f26', 'primary-ink' => '#ffffff', 'accent' => '#f0b6b8', 'sale' => '#b3161c',
+            'bg' => '#f7f7f7', 'surface' => '#ffffff', 'soft' => '#f2f2f2', 'band' => '#ededed', 'ink' => '#141414',
+            'muted' => '#6a6a6a', 'line' => '#e6e6e6', 'focus' => '#d81f26', 'price' => '#d81f26', 'nav' => '#d81f26',
+            'nav-ink' => '#ffffff', 'footer-bg' => '#151414', 'footer-ink' => '#f0f0f0', 'slide' => '#7a1013', 'slide-ink' => '#ffffff',
+            'util-bg' => '#d81f26', 'util-ink' => '#ffffff']),
+        'garden' => $palette(['primary' => '#1e7f2a', 'primary-ink' => '#ffffff', 'accent' => '#a9d8ae', 'sale' => '#b3261e',
+            'bg' => '#f7faf7', 'surface' => '#ffffff', 'soft' => '#f1f7f1', 'band' => '#e8f2e8', 'ink' => '#17251a',
+            'muted' => '#5f6f62', 'line' => '#e2ebe2', 'focus' => '#1e7f2a', 'price' => '#1e7f2a', 'nav' => '#1e7f2a',
+            'nav-ink' => '#ffffff', 'footer-bg' => '#14251a', 'footer-ink' => '#eef6ef', 'slide' => '#1e7f2a', 'slide-ink' => '#ffffff',
+            'util-bg' => '#1e7f2a', 'util-ink' => '#ffffff']),
+        'sky' => $palette(['primary' => '#0077b3', 'primary-ink' => '#ffffff', 'accent' => '#7fd4ff', 'sale' => '#c62828',
+            'bg' => '#f6fafd', 'surface' => '#ffffff', 'soft' => '#eef6fb', 'band' => '#e3f1fa', 'ink' => '#0f1c26',
+            'muted' => '#5a6b78', 'line' => '#e0eaf1', 'focus' => '#0077b3', 'price' => '#0077b3', 'nav' => '#0077b3',
+            'nav-ink' => '#ffffff', 'footer-bg' => '#0f1c26', 'footer-ink' => '#eef6fb', 'slide' => '#0b5c86', 'slide-ink' => '#ffffff',
+            'util-bg' => '#0077b3', 'util-ink' => '#ffffff']),
     ],
 
     // Per-token overrides on top of the chosen palette. Only what differs.

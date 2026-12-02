@@ -128,9 +128,11 @@ ul { margin: 0; padding: 0; list-style: none; }
   box-shadow: var(--header-shadow, none);
   display: flex; flex-direction: column;
 }
+/* The strip above the masthead. A shop format paints it in its own colour; every other
+   palette leaves util-bg unset and keeps the page background. */
 .band-utility {
-  background: var(--c-bg);
-  color: var(--c-muted);
+  background: var(--c-util-bg, var(--c-bg));
+  color: var(--c-util-ink, var(--c-muted));
   font-size: 0.7rem;
   letter-spacing: .08em;
   text-transform: uppercase;
@@ -668,6 +670,9 @@ ul { margin: 0; padding: 0; list-style: none; }
 [data-nav="single"] .band-utility { display: none; }
 
 [data-nav="double"] .band-nav { background: var(--c-soft); }
+
+/* Announcement strip above, then a nav bar in the palette's nav colour. */
+[data-nav="band"] .band-nav { border-top: 0; }
 
 [data-nav="stacked"] .site-header { position: relative; }
 [data-nav="stacked"] .masthead { flex-wrap: wrap; justify-content: center; row-gap: 10px; }

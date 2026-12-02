@@ -141,7 +141,18 @@ check('the CSS block holds only colour properties', strlen(Look::css($t3)) > 0 &
 check('the version changes with the look', Look::version(['palette' => 'ocean'] + $defaults, []) !== Look::version($defaults, []));
 $refused = Look::save(['palette' => 'nope'] + $defaults, []);
 check('an invalid look is not written', !$refused['ok'] && Look::current()['axes']['palette'] === 'ocean');
-check('the palette CSS ships with every palette', count(Look::palettes()) === 11);
+check('the palette CSS ships with every palette', count(Look::palettes()) === 14);
+foreach (['ruby' => 'fashion house', 'garden' => 'grocery', 'sky' => 'gadget shop'] as $id => $label) {
+    $p = Look::palettes()[$id];
+    check("the $label format keeps its text readable on the strip, nav, buttons and page",
+        \App\Appearance\Contrast::ratio($p['nav-ink'], $p['nav']) >= Look::minContrast()
+        && \App\Appearance\Contrast::ratio($p['primary-ink'], $p['primary']) >= Look::minContrast()
+        && \App\Appearance\Contrast::ratio($p['util-ink'], $p['util-bg']) >= Look::minContrast()
+        && \App\Appearance\Contrast::ratio($p['ink'], $p['bg']) >= Look::minContrast());
+}
+check('the three shop formats are presets that fill every axis', array_reduce(['fashion-house', 'grocery', 'gadget-shop'],
+    fn(bool $c, string $id): bool => $c && count(Look::presets()[$id]['axes'] ?? []) === count(Look::axes()), true));
+check('the announcement strip above the nav exists', isset(Look::axes()['nav']['options']['band']));
 Look::useFileForTesting(null);
 Look::save($defaults, []);
 
