@@ -78,7 +78,7 @@
 <div><dt>Delivery</dt><dd>{{ totals.delivery_text }}</dd></div>
 <div class="totals-grand"><dt>Total</dt><dd>{{ totals.total_text }}</dd></div>
 </dl>
-<button class="btn btn-primary btn-block" type="submit">Place order</button>
+<button class="btn btn-primary btn-block" type="submit" data-busy="Placing your order…">Place order</button>
 <p class="cart-note">Prices are worked out again on the server when the order is placed.</p>
 </aside>
 </div>

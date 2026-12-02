@@ -3644,3 +3644,7 @@ html:not(.js) .hero-ctl { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .start, .opt, .seg-btn, .admin-save { transition: none; }
 }
+
+/* ---------- Forms: a submit in flight ---------- */
+.btn[disabled] { opacity: .65; cursor: progress; }
+form[aria-busy="true"] .btn { pointer-events: none; }

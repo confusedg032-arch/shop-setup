@@ -352,4 +352,16 @@
       }
     });
   });
+
+  /* Forms: mark the submit busy so a slow order cannot be placed twice.
+     The label comes from data-busy, when the template gives one. */
+  document.addEventListener('submit', function (event) {
+    var form = event.target;
+    if (!form || form.tagName !== 'FORM') return;
+    form.setAttribute('aria-busy', 'true');
+    var button = form.querySelector('button[type="submit"], input[type="submit"]');
+    if (!button || button.disabled) return;
+    if (button.dataset.busy) button.textContent = button.dataset.busy;
+    window.setTimeout(function () { button.disabled = true; }, 0);
+  });
 })();
