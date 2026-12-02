@@ -203,10 +203,12 @@ final class OrderService
     private function insertItems(int $orderId, array $lines): void
     {
         $now = gmdate('Y-m-d H:i:s');
-        $st = $this->pdo->prepare('INSERT INTO order_items (order_id, product_id, variant_id, product_name, variant_label, sku, unit_price, quantity, line_total, thumbnail_path, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+        // Foundation F5: the cost at the moment of sale, not whatever the product costs later.
+        $st = $this->pdo->prepare('INSERT INTO order_items (order_id, product_id, variant_id, product_name, variant_label, sku, unit_price, quantity, line_total, cost_price, thumbnail_path, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
         foreach ($lines as $l) {
             $st->execute([$orderId, $l['product_id'], $l['variant_id'], mb_substr($l['name'], 0, 200), $l['variant_label'] === null ? null : mb_substr($l['variant_label'], 0, 255),
-                $l['sku'], Money::dec($l['unit_cents']), $l['quantity'], Money::dec($l['line_cents']), $l['thumbnail'], $now, $now]);
+                $l['sku'], Money::dec($l['unit_cents']), $l['quantity'], Money::dec($l['line_cents']),
+                $l['cost_cents'] === null ? null : Money::dec($l['cost_cents']), $l['thumbnail'], $now, $now]);
         }
     }
 

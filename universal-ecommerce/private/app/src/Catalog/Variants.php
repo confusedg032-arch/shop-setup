@@ -249,6 +249,7 @@ final class Variants
             }
             $price = V::money($r, 'price', $e, 'Price', true);
             $sale = V::money($r, 'sale_price', $e, 'Sale price', true);
+            $cost = V::money($r, 'cost_price', $e, 'Cost price', true);
             $regular = $price ?? $baseRegular;
             if ($sale !== null && !isset($e['sale_price']) && !isset($e['price']) && $sale >= $regular) {
                 $e['sale_price'] = 'Sale price must be lower than the price.';
@@ -267,7 +268,7 @@ final class Variants
                 $errors["$p.$k"] = $msg;
             }
             $rows[] = [
-                'index' => $i, 'key' => $key, 'id' => $vid, 'sku' => $sku, 'price' => $price, 'sale' => $sale,
+                'index' => $i, 'key' => $key, 'id' => $vid, 'sku' => $sku, 'price' => $price, 'sale' => $sale, 'cost' => $cost,
                 'active' => $active, 'image_id' => $imageId, 'stock_new' => $stockNew ?? 0, 'stock_change' => $stockChange ?? 0,
             ];
         }
@@ -375,8 +376,8 @@ final class Variants
                 $matched[(int) $existing['id']] = true;
                 $vid = (int) $existing['id'];
                 if ($row !== null) {
-                    $this->pdo->prepare('UPDATE product_variants SET sku = ?, price = ?, sale_price = ?, image_id = ?, is_active = ?, sort_order = ?, updated_at = ? WHERE id = ?')
-                        ->execute([$row['sku'], Money::toDb($row['price']), Money::toDb($row['sale']), $row['image_id'], $row['active'] ? 1 : 0, $order, $now, $vid]);
+                    $this->pdo->prepare('UPDATE product_variants SET sku = ?, price = ?, sale_price = ?, cost_price = ?, image_id = ?, is_active = ?, sort_order = ?, updated_at = ? WHERE id = ?')
+                        ->execute([$row['sku'], Money::toDb($row['price']), Money::toDb($row['sale']), Money::toDb($row['cost']), $row['image_id'], $row['active'] ? 1 : 0, $order, $now, $vid]);
                     if ($row['stock_change'] !== 0) {
                         $res = $stock->adjust($productId, $vid, (int) $row['stock_change'], 'correction', 'Edited in the variants table', $adminId);
                         if (!$res->ok) {
@@ -391,9 +392,9 @@ final class Variants
             // new combination
             $startStock = $row['stock_new'] ?? 0;
             $this->pdo->prepare(
-                'INSERT INTO product_variants (product_id, sku, price, sale_price, stock_quantity, image_id, is_active, sort_order, created_at, updated_at)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
-            )->execute([$productId, $row['sku'] ?? null, Money::toDb($row['price'] ?? null), Money::toDb($row['sale'] ?? null), $track ? $startStock : 0,
+                'INSERT INTO product_variants (product_id, sku, price, sale_price, cost_price, stock_quantity, image_id, is_active, sort_order, created_at, updated_at)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+            )->execute([$productId, $row['sku'] ?? null, Money::toDb($row['price'] ?? null), Money::toDb($row['sale'] ?? null), Money::toDb($row['cost'] ?? null), $track ? $startStock : 0,
                 $row['image_id'] ?? null, ($row['active'] ?? true) ? 1 : 0, $order, $now, $now]);
             $vid = (int) $this->pdo->lastInsertId();
             foreach ($valueIds as $valueId) {

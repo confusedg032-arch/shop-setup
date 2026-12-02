@@ -189,12 +189,12 @@ final class Products
                     $needId = $slug === '';
                     $slug = $needId ? 'product-' . bin2hex(random_bytes(4)) : Slug::unique($this->pdo, 'products', $slug);
                     $this->pdo->prepare(
-                        'INSERT INTO products (name, slug, sku, short_description, description, category_id, price, sale_price, status, is_featured,
+                        'INSERT INTO products (name, slug, sku, short_description, description, category_id, price, sale_price, cost_price, status, is_featured,
                            track_stock, stock_quantity, low_stock_threshold, allow_backorder, has_variants, seo_title, seo_description, sort_order, deleted_at, created_at, updated_at)
-                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, NULL, ?, ?)'
+                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, NULL, ?, ?)'
                     )->execute([
                         $d['name'], $slug, $d['sku'] ?? null, $d['short_description'] ?? null, $d['description'] ?? null, $d['category_id'] ?? null,
-                        Money::toDb($d['price_c']), Money::toDb($d['sale_c'] ?? null), $d['status'], $d['is_featured'] ? 1 : 0,
+                        Money::toDb($d['price_c']), Money::toDb($d['sale_c'] ?? null), Money::toDb($d['cost_c'] ?? null), $d['status'], $d['is_featured'] ? 1 : 0,
                         $d['track_stock'] ? 1 : 0, $stock, $d['low_stock_threshold'], $d['allow_backorder'] ? 1 : 0,
                         $d['seo_title'] ?? null, $d['seo_description'] ?? null, $d['sort_order'], $now, $now,
                     ]);
@@ -274,6 +274,10 @@ final class Products
         if (array_key_exists('sale_c', $d)) {
             $cols[] = 'sale_price = ?';
             $vals[] = Money::toDb($d['sale_c']);
+        }
+        if (array_key_exists('cost_c', $d)) {
+            $cols[] = 'cost_price = ?';
+            $vals[] = Money::toDb($d['cost_c']);
         }
         $cols[] = 'updated_at = ?';
         $vals[] = gmdate('Y-m-d H:i:s');
@@ -432,6 +436,9 @@ final class Products
         if ($has('sale_price')) {
             $d['sale_c'] = V::money($in, 'sale_price', $errors, 'Sale price', true);
         }
+        if ($has('cost_price')) {
+            $d['cost_c'] = V::money($in, 'cost_price', $errors, 'Cost price', true);
+        }
         // Sale price must be lower than the price (use sent values over stored ones).
         $priceC = $d['price_c'] ?? ($cur ? Money::fromDb($cur['price']) : null);
         $saleC = array_key_exists('sale_c', $d) ? $d['sale_c'] : ($cur ? Money::fromDb($cur['sale_price']) : null);
@@ -472,6 +479,7 @@ final class Products
             'category_id' => $r['category_id'] === null ? null : (int) $r['category_id'],
             'price' => Money::format(Money::fromDb($r['price'])),
             'sale_price' => Money::format(Money::fromDb($r['sale_price'])),
+            'cost_price' => Money::format(Money::fromDb($r['cost_price'] ?? null)),
             'status' => (string) $r['status'],
             'is_featured' => (bool) $r['is_featured'],
             'track_stock' => (bool) $r['track_stock'],
@@ -549,6 +557,7 @@ final class Products
                 'sku' => $r['sku'],
                 'price' => Money::format(Money::fromDb($r['price'])),
                 'sale_price' => Money::format(Money::fromDb($r['sale_price'])),
+                'cost_price' => Money::format(Money::fromDb($r['cost_price'] ?? null)),
                 'stock_quantity' => (int) $r['stock_quantity'],
                 'image_id' => $r['image_id'] === null ? null : (int) $r['image_id'],
                 'is_active' => (bool) $r['is_active'],

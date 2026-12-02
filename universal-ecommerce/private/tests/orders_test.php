@@ -35,7 +35,7 @@ function newDb(string $dsn = 'sqlite::memory:'): PDO
     $pdo->exec('PRAGMA foreign_keys = ON');
     $pdo->exec('PRAGMA busy_timeout = 10000');
     $mig = dirname(__DIR__) . '/migrations/';
-    MysqlToSqlite::apply($pdo, [$mig . '0200_create_admin_users.sql', $mig . '0400_create_categories.sql', $mig . '0401_create_products.sql', $mig . '0402_create_product_options.sql', $mig . '0403_create_product_option_values.sql', $mig . '0404_create_product_images.sql', $mig . '0405_create_product_variants.sql', $mig . '0406_create_variant_option_values.sql', $mig . '0407_create_stock_movements.sql', $mig . '0500_create_orders.sql', $mig . '0501_create_order_items.sql', $mig . '0502_create_order_events.sql', $mig . '0503_create_order_flags.sql', $mig . '0504_add_orders_source_facts.sql']);
+    MysqlToSqlite::apply($pdo, [$mig . '0200_create_admin_users.sql', $mig . '0400_create_categories.sql', $mig . '0401_create_products.sql', $mig . '0402_create_product_options.sql', $mig . '0403_create_product_option_values.sql', $mig . '0404_create_product_images.sql', $mig . '0405_create_product_variants.sql', $mig . '0406_create_variant_option_values.sql', $mig . '0407_create_stock_movements.sql', $mig . '0500_create_orders.sql', $mig . '0501_create_order_items.sql', $mig . '0502_create_order_events.sql', $mig . '0503_create_order_flags.sql', $mig . '0504_add_orders_source_facts.sql', $mig . '1501_add_cost_fields.sql']);
     return $pdo;
 }
 function seedProduct(PDO $pdo, array $o = []): int

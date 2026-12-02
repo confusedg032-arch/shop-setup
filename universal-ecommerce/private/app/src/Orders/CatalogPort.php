@@ -8,7 +8,7 @@ interface CatalogPort
 {
     /**
      * One cart line, read fresh from the database.
-     * @return array{ok:true,product_id:int,variant_id:?int,name:string,variant_label:?string,sku:?string,unit_price:string,thumbnail:?string}
+     * @return array{ok:true,product_id:int,variant_id:?int,name:string,variant_label:?string,sku:?string,unit_price:string,cost_cents:?int,thumbnail:?string}
      *       | array{ok:false,reason:string}   reason is a short message safe to show to the customer
      */
     public function line(int $productId, ?int $variantId): array;

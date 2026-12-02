@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Orders;
 
+use App\Catalog\Costs;
 use App\Catalog\Pricing;
 use PDO;
 
@@ -50,6 +51,7 @@ final class DbCatalog implements CatalogPort
         }
 
         $unit = Pricing::effective($p, $variant);
+        $cost = Costs::of($p, $variant);
         if (Money::cents($unit) === null || Money::cents($unit) < 0) {
             return ['ok' => false, 'reason' => 'This product cannot be ordered right now.'];
         }
@@ -72,7 +74,7 @@ final class DbCatalog implements CatalogPort
             'ok' => true, 'product_id' => $productId, 'variant_id' => $variantId,
             'name' => (string) $p['name'], 'variant_label' => $label,
             'sku' => $sku === null ? null : (string) $sku,
-            'unit_price' => $unit, 'thumbnail' => $thumb,
+            'unit_price' => $unit, 'cost_cents' => $cost, 'thumbnail' => $thumb,
         ];
     }
 }
