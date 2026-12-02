@@ -99,6 +99,16 @@ return [
         'footer_about' => ['group' => 'appearance', 'label' => 'Footer: about your shop', 'help' => 'A short text for the footer. Up to 300 characters, plain text.', 'type' => 'textarea', 'default' => '', 'max' => 300, 'pattern' => $noMarkup, 'pattern_message' => $noMarkupMsg, 'public' => true],
         'footer_copyright' => ['group' => 'appearance', 'label' => 'Footer: copyright line', 'help' => 'For example "© 2026 Your Shop. All rights reserved." Plain text.', 'type' => 'text', 'default' => '', 'max' => 120, 'pattern' => $noMarkup, 'pattern_message' => $noMarkupMsg, 'public' => true],
 
+        // The shop's own promises. Until one is saved, these defaults keep today's copy; every row is editable and a
+        // removed row disappears. The same promises print under the banner and on every product page.
+        'hero_promises' => ['group' => 'appearance', 'label' => 'Banner promises', 'help' => 'Short lines shown under the banner button and again on each product page. Each one gets its own icon, so three or four works best. Remove a row to drop it.', 'type' => 'rows', 'default' => '[{"text":"Delivery across Bangladesh"},{"text":"Cash on delivery"},{"text":"Easy returns"}]', 'public' => true, 'max_rows' => 4, 'columns' => [
+            'text' => ['label' => 'Promise', 'type' => 'text', 'max' => 60],
+        ]],
+        'service_strip' => ['group' => 'appearance', 'label' => 'Service strip', 'help' => 'The boxes at the bottom of the home page: a short title and one line of detail each. Remove every row to hide the strip.', 'type' => 'rows', 'default' => '[{"title":"Cash on delivery","text":"Pay the courier when the order arrives."},{"title":"Delivery across Bangladesh","text":"We deliver to every district."},{"title":"Easy returns","text":"Tell us within 24 hours of delivery."},{"title":"Safe payment","text":"bKash, Nagad and cash on delivery."}]', 'public' => true, 'max_rows' => 6, 'columns' => [
+            'title' => ['label' => 'Title', 'type' => 'text', 'max' => 40],
+            'text' => ['label' => 'Detail', 'type' => 'text', 'max' => 90],
+        ]],
+
         // ---- payments (task 10). Secrets are encrypted and never leave the server. The storefront reads only PaymentSettings::publicMethods() ----
         'cod_enabled' => ['group' => 'payments', 'label' => 'Accept cash on delivery', 'help' => 'Customers pay the courier when the parcel arrives.', 'type' => 'bool', 'default' => '1'],
         'cod_label' => ['group' => 'payments', 'label' => 'Cash on delivery name', 'help' => 'What customers see at checkout.', 'type' => 'text', 'default' => 'Cash on delivery', 'max' => 60, 'required' => true, 'pattern' => '/^[^<>]*$/uD', 'pattern_message' => 'Plain text only: remove the < and > characters.'],

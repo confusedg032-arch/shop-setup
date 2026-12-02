@@ -7,7 +7,7 @@
 {{#if subtitle}}<p class="hero-sub">{{ subtitle }}</p>{{/if}}
 {{#if button_label}}<a class="btn btn-primary" href="{{ button_link }}">{{ button_label }}</a>{{/if}}
 {{!-- the promises belong to the shop, so they print once; the script moves the row to the slide on show --}}
-{{#if @first}}<ul class="hero-trust">{{#each trust}}<li>{{{ icon }}}<span>{{ text }}</span></li>{{/each}}</ul>{{/if}}
+{{#if @first}}{{#if trust}}<ul class="hero-trust">{{#each trust}}<li>{{{ icon }}}<span>{{ text }}</span></li>{{/each}}</ul>{{/if}}{{/if}}
 </div>
 {{#if image}}<div class="hero-media"><img src="{{ image.src }}" alt="{{ image.alt }}" width="{{ image.width }}" height="{{ image.height }}" fetchpriority="high" decoding="async"></div>{{/if}}
 </div>{{/each}}

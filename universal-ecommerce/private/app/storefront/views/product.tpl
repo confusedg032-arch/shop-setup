@@ -53,7 +53,7 @@
 {{/if}}
 
 <p class="pdp-delivery-note">{{ delivery_note }}</p>
-<ul class="pdp-facts"><li>Cash on delivery</li><li>Delivery across Bangladesh</li><li>Easy returns</li></ul>
+{{#if promises}}<ul class="pdp-facts">{{#each promises}}<li>{{ this }}</li>{{/each}}</ul>{{/if}}
 </div>
 
 <div class="pdp-detail">

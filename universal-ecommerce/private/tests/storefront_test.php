@@ -290,6 +290,8 @@ check('the second banner still renders its headline', str_contains($track, 'New 
 check('the slider has one set of arrows, dots and a pause button', substr_count($home, 'data-hero-prev') === 1 && substr_count($home, 'data-hero-next') === 1 && substr_count($home, 'data-hero-dots') === 1 && substr_count($home, 'data-hero-pause') === 1);
 check('the promises print once, not once per banner', substr_count($home, 'class="hero-trust"') === 1);
 check('the second banner starts out of the tab order', substr_count($track, 'class="hero-slide" inert aria-hidden="true"') === 1);
+check('the banner promises are editable copy, not a fixed list', substr_count($home, '<li>') >= 3 && str_contains($home, 'Delivery across Bangladesh'));
+check('the home service strip prints its four editable boxes', substr_count($home, 'class="service"') === 4, (string) substr_count($home, 'class="service"'));
 check('the layout prints the fifteen axes', substr_count($home, 'data-') >= 15);
 check('the theme link comes first', strpos($home, '/assets/theme.css') < strpos($home, 'site/site.css'));
 $listing = $shop->listing(['mode' => 'all']);
@@ -304,9 +306,30 @@ check('a wildcard search is literal', !str_contains($wildcard, 'Cotton shirt'));
 $productPage = $shop->product('cotton-shirt');
 check('a product page renders', $productPage !== null && str_contains($productPage, 'Cotton shirt'));
 check('a product page has a canonical', str_contains((string) $productPage, 'rel="canonical"'));
+check('the product page repeats the same promises', str_contains((string) $productPage, 'class="pdp-facts"') && str_contains((string) $productPage, 'Delivery across Bangladesh'));
 check('draft product gives 404', $shop->product('draft-shirt') === null);
 $variantPage = (string) $shop->product('sized-shirt');
 check('options are real links', str_contains($variantPage, '?v=1') && str_contains($variantPage, '?v=2'));
+
+// The promises and the service strip come from Appearance: saving new rows must reach every page that prints them.
+$svc = SettingsService::make();
+[$custom] = $svc->validateGroup('appearance', [
+    'hero_promises' => [['text' => 'Tracked delivery']],
+    'service_strip' => [['title' => 'Repairs', 'text' => 'We fix what we sell.']],
+], null);
+$svc->apply('appearance', $custom, [], null);
+$customHome = $shop->home();
+$customProduct = (string) $shop->product('cotton-shirt');
+check('an owner-written promise replaces the built-in one on the banner and the product page',
+    str_contains($customHome, 'Tracked delivery') && str_contains($customProduct, 'Tracked delivery') && !str_contains($customHome, 'Delivery across Bangladesh'));
+check('an owner-written service strip replaces the built-in boxes', str_contains($customHome, 'Repairs') && !str_contains($customHome, 'Safe payment'));
+
+// Removing every row hides the strips; it must not quietly put the built-in copy back.
+[$empty] = $svc->validateGroup('appearance', ['hero_promises' => [], 'service_strip' => []], null);
+$svc->apply('appearance', $empty, [], null);
+$emptyHome = $shop->home();
+check('empty rows hide the promises and the service strip', !str_contains($emptyHome, 'hero-trust') && !str_contains($emptyHome, 'section-service'));
+
 $cartPage = $shop->cartPage();
 check('the cart page renders empty', str_contains($cartPage, 'Your cart is empty'));
 $cart->add(5, 1, 1);

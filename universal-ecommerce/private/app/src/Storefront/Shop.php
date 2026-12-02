@@ -45,16 +45,16 @@ final class Shop
                     continue;
                 }
                 if ($heroes !== []) {
-                    $html .= $this->heroBlock($heroes);
+                    $html .= $this->heroBlock($heroes, $ctx);
                     $heroes = [];
                 }
                 $html .= $this->section($section, $ctx);
             }
             if ($heroes !== []) {
-                $html .= $this->heroBlock($heroes);
+                $html .= $this->heroBlock($heroes, $ctx);
             }
             $html = '<div class="container page-shell home">' . $html . '</div>';
-            $html .= $this->view->render('home-tail', []);
+            $html .= $this->view->render('home-tail', ['items' => $ctx['services']]);
         }
         return $this->shell($ctx, [
             'title' => $this->seoTitle($ctx['shop_name'], $ctx['tagline']),
@@ -305,6 +305,7 @@ final class Shop
             'related' => Html::cards($this->catalog->related((int) $product['id'], 4)),
             'has_related' => $this->catalog->related((int) $product['id'], 1) !== [],
             'delivery_note' => $this->deliveryNote(),
+            'promises' => $ctx['promises'],
         ]);
         return $this->shell($ctx, [
             'title' => $product['seo_title'] !== null && trim((string) $product['seo_title']) !== ''
@@ -671,6 +672,8 @@ final class Shop
             'address' => $settings['shop_address'],
             'tagline' => $settings['tagline'],
             'description' => $settings['description'],
+            'promises' => $settings['promises'],
+            'services' => $settings['services'],
             'categories' => $this->flatCategories($this->catalog->categoryTree()),
             'cart_count' => $this->cart->count(),
             'account_name' => (string) (Account::customer()['name'] ?? ''),
@@ -683,7 +686,7 @@ final class Shop
         ];
     }
 
-    /** @return array{shop_name:string,shop_phone:string,shop_email:string,shop_address:string,shop_hours:string,tagline:string,description:string} */
+    /** @return array{shop_name:string,shop_phone:string,shop_email:string,shop_address:string,shop_hours:string,tagline:string,description:string,promises:list<string>,services:list<array{title:string,text:string}>} */
     private function settings(): array
     {
         try {
@@ -701,7 +704,56 @@ final class Shop
             'shop_hours' => trim((string) ($s['shop_hours'] ?? '')),
             'tagline' => trim((string) ($s['seo_default_title'] ?? '')) ?: Strings::get('shop.tagline'),
             'description' => trim((string) ($s['seo_default_description'] ?? '')) ?: Strings::get('shop.description'),
+            // The owner's own copy once it can be read; the built-in lines only when settings failed to load.
+            'promises' => array_key_exists('hero_promises', $s)
+                ? $this->rowText((array) $s['hero_promises'], 'text')
+                : [Strings::get('service.delivery'), Strings::get('service.cod'), Strings::get('service.returns')],
+            'services' => array_key_exists('service_strip', $s)
+                ? $this->serviceList((array) $s['service_strip'])
+                : [
+                    ['title' => 'Cash on delivery', 'text' => 'Pay the courier when the order arrives.'],
+                    ['title' => 'Delivery across Bangladesh', 'text' => 'We deliver to every district.'],
+                    ['title' => 'Easy returns', 'text' => 'Tell us within 24 hours of delivery.'],
+                    ['title' => 'Safe payment', 'text' => 'bKash, Nagad and cash on delivery.'],
+                ],
         ];
+    }
+
+    /**
+     * One column of the owner's rows as plain text; empty cells are skipped.
+     * @param array<int,mixed> $rows
+     * @return list<string>
+     */
+    private function rowText(array $rows, string $key): array
+    {
+        $out = [];
+        foreach ($rows as $row) {
+            $text = is_array($row) ? trim((string) ($row[$key] ?? '')) : '';
+            if ($text !== '') {
+                $out[] = $text;
+            }
+        }
+        return $out;
+    }
+
+    /**
+     * @param array<int,mixed> $rows
+     * @return list<array{title:string,text:string}>
+     */
+    private function serviceList(array $rows): array
+    {
+        $out = [];
+        foreach ($rows as $row) {
+            if (!is_array($row)) {
+                continue;
+            }
+            $title = trim((string) ($row['title'] ?? ''));
+            $text = trim((string) ($row['text'] ?? ''));
+            if ($title !== '' || $text !== '') {
+                $out[] = ['title' => $title, 'text' => $text];
+            }
+        }
+        return $out;
     }
 
     /** Appearance data with safe defaults: a broken theme file must never blank the page. */
@@ -740,7 +792,7 @@ final class Shop
         $type = (string) $section['type'];
         $d = (array) $section['data'];
         $html = match ($type) {
-            'hero' => $this->heroBlock([$section]),
+            'hero' => $this->heroBlock([$section], $ctx),
             'featured_products' => $this->featuredSection($d),
             'category_grid' => $this->categorySection($d),
             'promo_banner' => $this->view->render('sections/promo', [
@@ -768,7 +820,7 @@ final class Shop
      * (the controls hide themselves) or a set the owner can swipe, arrow through or pause.
      * @param array<int,array{data?:array}> $sections
      */
-    private function heroBlock(array $sections): string
+    private function heroBlock(array $sections, array $ctx): string
     {
         $slides = [];
         foreach ($sections as $section) {
@@ -781,13 +833,15 @@ final class Shop
                 'image' => $d['image'] ?? null,
             ];
         }
+        // The promises are the shop's own words (Appearance, Banner promises); the icons repeat in a fixed order.
+        $icons = ['truck', 'wallet', 'return', 'shield'];
+        $trust = [];
+        foreach (array_slice($ctx['promises'], 0, count($icons)) as $i => $text) {
+            $trust[] = ['icon' => Html::icon($icons[$i]), 'text' => $text];
+        }
         return $this->view->render('sections/hero', [
             'slides' => $slides,
-            'trust' => [
-                ['icon' => Html::icon('truck'), 'text' => Strings::get('service.delivery')],
-                ['icon' => Html::icon('wallet'), 'text' => Strings::get('service.cod')],
-                ['icon' => Html::icon('return'), 'text' => Strings::get('service.returns')],
-            ],
+            'trust' => $trust,
             'prev_label' => Strings::get('banner.prev'),
             'next_label' => Strings::get('banner.next'),
             'pause_label' => Strings::get('banner.pause'),
