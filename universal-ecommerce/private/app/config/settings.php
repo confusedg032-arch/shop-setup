@@ -34,6 +34,7 @@ return [
         'alerts' => ['label' => 'Which alerts go where', 'help' => 'Choose which channel gets which alert.', 'permission' => 'notifications.settings', 'order' => 80],
         'appearance' => ['label' => 'Appearance', 'help' => 'The look of your shop: style pack, colours, fonts, menus, announcement bar, social links and footer text.', 'permission' => 'appearance.manage', 'order' => 45],
         'payments' => ['label' => 'Payments', 'help' => 'How customers can pay: cash on delivery, bKash and Nagad.', 'permission' => 'payments.settings', 'order' => 55],
+        'providers' => ['label' => 'Courier and SMS', 'help' => 'The outside services that book parcels and send text messages.', 'permission' => 'settings.manage', 'order' => 56],
         'security' => ['label' => 'Security', 'help' => 'How long an admin can stay signed in.', 'permission' => 'settings.manage', 'order' => 50],
     ],
 
@@ -160,5 +161,13 @@ return [
             'default' => '{"new_order":["telegram","email"],"payment_needs_verification":["telegram","email"],"order_cancelled":["telegram"]}',
             'events' => ['new_order' => 'New order', 'payment_needs_verification' => 'Payment needs checking', 'order_cancelled' => 'Order cancelled'],
             'channels' => ['telegram' => 'Telegram', 'email' => 'Email', 'whatsapp' => 'WhatsApp', 'messenger' => 'Messenger']],
+
+        // ---- Courier and SMS providers (foundation F3). Provider code reads these through App\Providers\ProviderSettings. ----
+        'courier_provider' => ['group' => 'providers', 'label' => 'Courier service', 'help' => 'Which parcel service the shop books with. Choose none to keep courier booking switched off.', 'type' => 'choice', 'default' => '', 'choices' => ['' => 'None', 'fake' => 'Test courier (no real parcel)']],
+        'courier_api_key' => ['group' => 'providers', 'label' => 'Courier API key', 'help' => 'From your courier account. Keep it private.', 'type' => 'secret'],
+        'courier_api_secret' => ['group' => 'providers', 'label' => 'Courier API secret', 'help' => 'Only if your courier gives you a second key. Keep it private.', 'type' => 'secret'],
+        'sms_provider' => ['group' => 'providers', 'label' => 'SMS gateway', 'help' => 'Which SMS service sends your text messages. Choose none to keep sending switched off.', 'type' => 'choice', 'default' => '', 'choices' => ['' => 'None', 'fake' => 'Test SMS gateway (no message sent)']],
+        'sms_api_key' => ['group' => 'providers', 'label' => 'SMS API key', 'help' => 'From your SMS gateway account. Keep it private.', 'type' => 'secret'],
+        'sms_sender_id' => ['group' => 'providers', 'label' => 'SMS sender ID', 'help' => 'The name customers see as the sender, if your gateway needs one. Letters, digits and spaces only.', 'type' => 'text', 'default' => '', 'max' => 20, 'pattern' => '/^[A-Za-z0-9 ]{0,20}$/D', 'pattern_message' => 'Use letters, digits and spaces only.'],
     ],
 ];
