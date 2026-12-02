@@ -25,6 +25,22 @@ class OrderRepository
         return $t === false ? null : gmdate('Y-m-d\TH:i:s\Z', $t);
     }
 
+    /** Save a guard flag/reason on the order (foundation F1). */
+    public function addFlag(int $orderId, string $reason, int $points): void
+    {
+        $now = gmdate('Y-m-d H:i:s');
+        $st = $this->pdo->prepare('INSERT INTO order_flags (order_id, reason, points, created_at, updated_at) VALUES (?, ?, ?, ?, ?)');
+        $st->execute([$orderId, mb_substr($reason, 0, 255), $points, $now, $now]);
+    }
+
+    /** Read all flags saved on an order. */
+    public function flags(int $orderId): array
+    {
+        $st = $this->pdo->prepare('SELECT reason, points, created_at FROM order_flags WHERE order_id = ? ORDER BY id');
+        $st->execute([$orderId]);
+        return $st->fetchAll();
+    }
+
     public function addEvent(int $orderId, string $type, ?string $from, ?string $to, ?string $note, ?int $adminId): void
     {
         $now = gmdate('Y-m-d H:i:s');
@@ -107,6 +123,7 @@ class OrderRepository
                 'admin_name' => $e['admin_name'],
                 'created_at' => self::iso($e['created_at']),
             ], $ev->fetchAll()),
+            'guard_flags' => $this->flags($id),
         ];
         return $view;
     }

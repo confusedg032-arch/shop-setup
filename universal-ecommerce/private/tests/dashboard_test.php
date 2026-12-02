@@ -30,7 +30,7 @@ function newDb(): PDO
         '0200_create_admin_users.sql', '0400_create_categories.sql', '0401_create_products.sql', '0402_create_product_options.sql',
         '0403_create_product_option_values.sql', '0404_create_product_images.sql', '0405_create_product_variants.sql',
         '0406_create_variant_option_values.sql', '0407_create_stock_movements.sql', '0500_create_orders.sql', '0501_create_order_items.sql',
-        '0502_create_order_events.sql', '0602_create_customers.sql', '1300_add_orders_dashboard_index.sql', '1301_add_customers_created_index.sql',
+        '0502_create_order_events.sql', '0503_create_order_flags.sql', '0602_create_customers.sql', '1300_add_orders_dashboard_index.sql', '1301_add_customers_created_index.sql',
     ]));
     $pdo->exec('CREATE TABLE settings (id INTEGER PRIMARY KEY AUTOINCREMENT, setting_key TEXT NOT NULL UNIQUE, setting_value TEXT, is_secret INTEGER NOT NULL DEFAULT 0, group_name TEXT NOT NULL DEFAULT \'general\', updated_by INTEGER, created_at TEXT, updated_at TEXT)');
     return $pdo;

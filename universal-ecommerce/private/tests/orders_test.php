@@ -11,7 +11,7 @@ require __DIR__ . '/support/MysqlToSqlite.php';
 
 use App\Core\App;
 use App\Core\Logger;
-use App\Orders\{CsvExport, DbCatalog, DbStock, Hooks, Money, OrderActions, OrderException, OrderRepository, OrderService, OrderSettings, Phone, StatusFlow};
+use App\Orders\{CsvExport, DbCatalog, DbStock, Hooks, Money, OrderActions, OrderException, OrderGuards, OrderRepository, OrderService, OrderSettings, Phone, StatusFlow};
 
 date_default_timezone_set('UTC');
 Logger::configure(sys_get_temp_dir() . '/orders-test-logs-' . bin2hex(random_bytes(3)));
@@ -35,7 +35,7 @@ function newDb(string $dsn = 'sqlite::memory:'): PDO
     $pdo->exec('PRAGMA foreign_keys = ON');
     $pdo->exec('PRAGMA busy_timeout = 10000');
     $mig = dirname(__DIR__) . '/migrations/';
-    MysqlToSqlite::apply($pdo, [$mig . '0200_create_admin_users.sql', $mig . '0400_create_categories.sql', $mig . '0401_create_products.sql', $mig . '0402_create_product_options.sql', $mig . '0403_create_product_option_values.sql', $mig . '0404_create_product_images.sql', $mig . '0405_create_product_variants.sql', $mig . '0406_create_variant_option_values.sql', $mig . '0407_create_stock_movements.sql', $mig . '0500_create_orders.sql', $mig . '0501_create_order_items.sql', $mig . '0502_create_order_events.sql']);
+    MysqlToSqlite::apply($pdo, [$mig . '0200_create_admin_users.sql', $mig . '0400_create_categories.sql', $mig . '0401_create_products.sql', $mig . '0402_create_product_options.sql', $mig . '0403_create_product_option_values.sql', $mig . '0404_create_product_images.sql', $mig . '0405_create_product_variants.sql', $mig . '0406_create_variant_option_values.sql', $mig . '0407_create_stock_movements.sql', $mig . '0500_create_orders.sql', $mig . '0501_create_order_items.sql', $mig . '0502_create_order_events.sql', $mig . '0503_create_order_flags.sql']);
     return $pdo;
 }
 function seedProduct(PDO $pdo, array $o = []): int
@@ -91,7 +91,7 @@ function problemText(array $r): string
 echo "\n1. Migrations (real files, translated to SQLite)\n";
 $migDir = dirname(__DIR__) . '/migrations';
 $files = array_map('basename', glob($migDir . '/05*.sql'));
-check('three files in range 0500-0599', $files === ['0500_create_orders.sql', '0501_create_order_items.sql', '0502_create_order_events.sql']);
+check('four files in range 0500-0599', $files === ['0500_create_orders.sql', '0501_create_order_items.sql', '0502_create_order_events.sql', '0503_create_order_flags.sql']);
 foreach ($files as $f) {
     $sql = (string) file_get_contents("$migDir/$f");
     check("$f: one table, IF NOT EXISTS, InnoDB utf8mb4, id + created_at + updated_at", substr_count($sql, 'CREATE TABLE') === 1 && str_contains($sql, 'IF NOT EXISTS')
@@ -106,7 +106,7 @@ foreach (['orders' => '0500_create_orders', 'order_items' => '0501_create_order_
     check("table $t has exactly the columns the migration declares", $want === $got, json_encode(array_diff($want, $got)));
 }
 $before = $pdo->query("SELECT group_concat(sql) FROM sqlite_master")->fetchColumn();
-MysqlToSqlite::apply($pdo, [$migDir . '/0500_create_orders.sql', $migDir . '/0501_create_order_items.sql', $migDir . '/0502_create_order_events.sql']);
+MysqlToSqlite::apply($pdo, [$migDir . '/0500_create_orders.sql', $migDir . '/0501_create_order_items.sql', $migDir . '/0502_create_order_events.sql', $migDir . '/0503_create_order_flags.sql']);
 check('applying them a second time changes nothing', $before === $pdo->query("SELECT group_concat(sql) FROM sqlite_master")->fetchColumn());
 
 // ============================================================ 2. order service
@@ -475,6 +475,29 @@ for ($i = 0; $i < 600; $i++) { $pdo->exec("INSERT INTO orders (order_number, pub
 $bytes = 0; $peak0 = memory_get_peak_usage();
 (new CsvExport($pdo, 5000, 100))->stream(OrderRepository::filters([]), function (string $c) use (&$bytes) { $bytes += strlen($c); });
 check('streaming does not hold the whole file in memory', memory_get_peak_usage() - $peak0 < max(2_000_000, $bytes), 'extra ' . (memory_get_peak_usage() - $peak0) . ' of ' . $bytes);
+
+// guard pipeline (foundation F1)
+echo "\n10b. Order guards (allow / flag / block)\n";
+$guardProduct = seedProduct($pdo, ['name' => 'Guard Item', 'price' => '100.00', 'stock' => 20]);
+$gsvc = svc($pdo);
+OrderGuards::reset();
+$r = $gsvc->create(input([['product_id' => $guardProduct, 'quantity' => 1]], ['idempotency_key' => 'guard-none']));
+check('guards: no guards registered, the order is saved with no flags', $r['ok'] === true && ($r['order']['guard_flags'] ?? null) === [], problemText($r));
+
+OrderGuards::reset();
+OrderGuards::register(fn (array $clean, array $lines, PDO $pdo) => ['action' => 'flag', 'reason' => 'high risk phone', 'points' => 7]);
+$r = $gsvc->create(input([['product_id' => $guardProduct, 'quantity' => 1]], ['idempotency_key' => 'guard-flag']));
+$flags = $r['order']['guard_flags'] ?? [];
+check('guards: a flag is saved with the order (reason and points)', $r['ok'] === true && count($flags) === 1
+    && $flags[0]['reason'] === 'high risk phone' && (int) $flags[0]['points'] === 7, problemText($r) . ' ' . json_encode($flags));
+
+OrderGuards::reset();
+OrderGuards::register(fn (array $clean, array $lines, PDO $pdo) => ['action' => 'block', 'message' => 'We could not accept this order.']);
+$ordersBefore = count_($pdo, 'orders');
+$r = $gsvc->create(input([['product_id' => $guardProduct, 'quantity' => 1]], ['idempotency_key' => 'guard-block']));
+check('guards: a block refuses the order with a customer-safe message', $r['ok'] === false && str_contains(problemText($r), 'We could not accept this order.'), problemText($r));
+check('guards: a blocked order is not saved', count_($pdo, 'orders') === $ordersBefore);
+OrderGuards::reset();
 
 // hooks cannot be reached from outside; routes
 echo "\n11. Route protection (registry)\n";

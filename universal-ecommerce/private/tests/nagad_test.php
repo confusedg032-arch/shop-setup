@@ -224,7 +224,7 @@ $pdo = new PDO('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE
 $pdo->exec('PRAGMA foreign_keys = ON');
 $pdo->exec("CREATE TABLE settings (id INTEGER PRIMARY KEY AUTOINCREMENT, setting_key TEXT NOT NULL UNIQUE, setting_value TEXT, is_secret INTEGER NOT NULL DEFAULT 0, group_name TEXT NOT NULL DEFAULT 'general', updated_by INTEGER, created_at TEXT, updated_at TEXT)");
 $mig = dirname(__DIR__) . '/migrations/';
-$files = [$mig . '0200_create_admin_users.sql', $mig . '0202_create_audit_log.sql', $mig . '0500_create_orders.sql', $mig . '0501_create_order_items.sql', $mig . '0502_create_order_events.sql', $mig . '1000_create_payments.sql', $mig . '1001_create_payment_tokens.sql'];
+$files = [$mig . '0200_create_admin_users.sql', $mig . '0202_create_audit_log.sql', $mig . '0500_create_orders.sql', $mig . '0501_create_order_items.sql', $mig . '0502_create_order_events.sql', $mig . '0503_create_order_flags.sql', $mig . '1000_create_payments.sql', $mig . '1001_create_payment_tokens.sql'];
 MysqlToSqlite::apply($pdo, $files);
 $nowT = gmdate('Y-m-d H:i:s');
 foreach ([['Owner', 'owner@example.com', 'owner'], ['Staff', 'staff@example.com', 'staff']] as [$n, $e, $r]) {

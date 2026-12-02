@@ -74,6 +74,19 @@ final class OrderService
             return ['ok' => false, 'problems' => $problems];
         }
 
+        // Order guard pipeline (foundation F1): checks before saving anything.
+        // Each guard returns allow, flag (with reason and points) or block (with a customer-safe message).
+        $guardFlags = [];
+        $guardResults = OrderGuards::run($clean, $lines, $this->pdo);
+        foreach ($guardResults as $gr) {
+            if ($gr['action'] === 'block') {
+                return ['ok' => false, 'problems' => [['field' => null, 'line' => null, 'message' => $gr['message'] ?? 'This order could not be placed.']]];
+            }
+            if ($gr['action'] === 'flag') {
+                $guardFlags[] = ['reason' => $gr['reason'] ?? 'flagged', 'points' => (int) ($gr['points'] ?? 0)];
+            }
+        }
+
         // Discount (hook), then delivery (settings).
         $discount = 0;
         $couponApplied = null;
@@ -126,6 +139,10 @@ final class OrderService
                 };
             }
             $this->repo->addEvent($orderId, 'created', null, 'new', null, null);
+            // Foundation F1: save guard flags on the order (atomic with the order).
+            foreach ($guardFlags as $flag) {
+                $this->repo->addFlag($orderId, $flag['reason'], $flag['points']);
+            }
             $nested ? $this->pdo->exec('RELEASE SAVEPOINT ' . $savepoint) : $this->pdo->commit();
         } catch (\Throwable $e) {
             if ($nested) {
