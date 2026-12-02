@@ -50,6 +50,48 @@ INSERT INTO `admin_users` VALUES
 /*!40000 ALTER TABLE `admin_users` ENABLE KEYS */;
 
 --
+-- Table structure for table `login_attempts`
+--
+
+DROP TABLE IF EXISTS `login_attempts`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `login_attempts` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `email` varchar(190) NOT NULL DEFAULT '',
+  `ip_address` varchar(45) NOT NULL,
+  `success` tinyint(1) NOT NULL DEFAULT 0,
+  `created_at` datetime NOT NULL,
+  `updated_at` datetime NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_login_attempts_email` (`email`,`success`,`created_at`),
+  KEY `idx_login_attempts_ip` (`ip_address`,`success`,`created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `audit_log`
+--
+
+DROP TABLE IF EXISTS `audit_log`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `audit_log` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `user_id` bigint(20) unsigned DEFAULT NULL,
+  `action` varchar(50) NOT NULL,
+  `detail` varchar(255) NOT NULL DEFAULT '',
+  `ip_address` varchar(45) NOT NULL DEFAULT '',
+  `created_at` datetime NOT NULL,
+  `updated_at` datetime NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_audit_log_created` (`created_at`),
+  KEY `idx_audit_log_user` (`user_id`),
+  CONSTRAINT `fk_audit_log_user` FOREIGN KEY (`user_id`) REFERENCES `admin_users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
 -- Table structure for table `categories`
 --
 
@@ -240,11 +282,12 @@ CREATE TABLE `home_sections` (
 /*!40000 ALTER TABLE `home_sections` DISABLE KEYS */;
 INSERT INTO `home_sections` VALUES
 (1,'hero','{\"headline\":\"Everyday goods, made to last\",\"subtitle\":\"Thoughtful clothing, bags and home pieces, made in small batches in Dhaka.\",\"button_label\":\"Shop new arrivals\",\"button_link\":\"/new\",\"image_id\":null}',1,1,'2026-12-02 11:12:20','2026-12-02 11:12:20'),
-(2,'featured_products','{\"title\":\"Featured this week\",\"source\":\"featured\",\"category_id\":null,\"count\":8}',2,1,'2026-12-02 11:12:20','2026-12-02 11:12:20'),
-(3,'category_grid','{\"title\":\"Browse the shop\",\"category_ids\":[1,2,3]}',3,1,'2026-12-02 11:12:20','2026-12-02 11:12:20'),
-(4,'promo_banner','{\"text\":\"Free delivery on orders over ৳2,000\",\"link\":\"/shop\",\"image_id\":null}',4,1,'2026-12-02 11:12:20','2026-12-02 11:12:20'),
-(5,'trust_row','{\"items\":[{\"icon\":\"truck\",\"text\":\"Delivery in 2-4 days\"},{\"icon\":\"wallet\",\"text\":\"Cash on delivery\"},{\"icon\":\"refresh\",\"text\":\"7-day easy returns\"},{\"icon\":\"shield\",\"text\":\"Secure checkout\"}]}',5,1,'2026-12-02 11:12:20','2026-12-02 11:12:20'),
-(6,'text_block','{\"title\":\"A small studio, a simple promise\",\"body\":\"We make a short list of things and try to make them properly: natural fabrics, honest hardware, and finishes that survive daily use.\\n\\nIf something is not right, write to us and we will sort it out.\"}',6,1,'2026-12-02 11:12:20','2026-12-02 11:12:20');
+(2,'hero','{\"headline\":\"New season, new silhouettes\",\"subtitle\":\"Fresh cuts and small-batch fabrics for the months ahead.\",\"button_label\":\"See what is new\",\"button_link\":\"/new\",\"image_id\":null}',2,1,'2026-12-02 11:12:20','2026-12-02 11:12:20'),
+(3,'featured_products','{\"title\":\"Featured this week\",\"source\":\"featured\",\"category_id\":null,\"count\":8}',3,1,'2026-12-02 11:12:20','2026-12-02 11:12:20'),
+(4,'category_grid','{\"title\":\"Browse the shop\",\"category_ids\":[1,2,3]}',4,1,'2026-12-02 11:12:20','2026-12-02 11:12:20'),
+(5,'promo_banner','{\"text\":\"Free delivery on orders over ৳2,000\",\"link\":\"/shop\",\"image_id\":null}',5,1,'2026-12-02 11:12:20','2026-12-02 11:12:20'),
+(6,'trust_row','{\"items\":[{\"icon\":\"truck\",\"text\":\"Delivery in 2-4 days\"},{\"icon\":\"wallet\",\"text\":\"Cash on delivery\"},{\"icon\":\"refresh\",\"text\":\"7-day easy returns\"},{\"icon\":\"shield\",\"text\":\"Secure checkout\"}]}',6,1,'2026-12-02 11:12:20','2026-12-02 11:12:20'),
+(7,'text_block','{\"title\":\"A small studio, a simple promise\",\"body\":\"We make a short list of things and try to make them properly: natural fabrics, honest hardware, and finishes that survive daily use.\\n\\nIf something is not right, write to us and we will sort it out.\"}',7,1,'2026-12-02 11:12:20','2026-12-02 11:12:20');
 /*!40000 ALTER TABLE `home_sections` ENABLE KEYS */;
 
 --

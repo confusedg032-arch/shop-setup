@@ -13,6 +13,13 @@
     if (!root || slides.length === 0) return;
     var dotsWrap = root.querySelector('[data-hero-dots]');
     var pauseBtn = root.querySelector('[data-hero-pause]');
+    var trust = root.querySelector('.hero-trust');
+    // Reduced motion stops autoplay at the source, so a pause control would promise something the
+    // slider never does.
+    if (reduceMotion && pauseBtn) {
+      pauseBtn.remove();
+      pauseBtn = null;
+    }
     var index = 0;
     var timer = null;
     var userPaused = false;
@@ -25,6 +32,21 @@
         if (i === index) dot.setAttribute('aria-current', 'true');
         else dot.removeAttribute('aria-current');
       });
+      // Off-screen slides keep their links out of the tab order and the accessibility tree.
+      slides.forEach(function (slide, i) {
+        if (i === index) {
+          slide.removeAttribute('inert');
+          slide.removeAttribute('aria-hidden');
+        } else {
+          slide.setAttribute('inert', '');
+          slide.setAttribute('aria-hidden', 'true');
+        }
+      });
+      // One promise row, carried to whichever slide is on show.
+      if (trust) {
+        var copy = slides[index].querySelector('.hero-copy');
+        if (copy && trust.parentNode !== copy) copy.appendChild(trust);
+      }
     }
 
     function go(next) {
@@ -352,6 +374,39 @@
         try { document.execCommand('copy'); done(); } catch (error) {}
         field.setAttribute('readonly', 'readonly');
       }
+    });
+  });
+
+  /* ---------- Saved products: a heart per card, kept in this browser ----------
+     shortcut: the list lives in localStorage, move it to the account when a
+     saved list has to follow a customer between devices. */
+  var wishKey = 'shop:wishlist';
+  function readSaved() {
+    try {
+      var list = JSON.parse(window.localStorage.getItem(wishKey) || '[]');
+      return Array.isArray(list) ? list : [];
+    } catch (error) {
+      return [];
+    }
+  }
+  function writeSaved(list) {
+    try { window.localStorage.setItem(wishKey, JSON.stringify(list)); } catch (error) {}
+  }
+  document.querySelectorAll('[data-wish]').forEach(function (button) {
+    var id = button.getAttribute('data-wish');
+    function paint(on) {
+      button.setAttribute('aria-pressed', on ? 'true' : 'false');
+      button.setAttribute('aria-label', (on ? button.dataset.savedLabel : button.dataset.saveLabel) || '');
+    }
+    paint(readSaved().indexOf(id) !== -1);
+    button.addEventListener('click', function () {
+      var list = readSaved();
+      var at = list.indexOf(id);
+      if (at === -1) list.push(id); else list.splice(at, 1);
+      writeSaved(list);
+      paint(at === -1);
+      button.classList.add('is-bumped');
+      window.setTimeout(function () { button.classList.remove('is-bumped'); }, 320);
     });
   });
 

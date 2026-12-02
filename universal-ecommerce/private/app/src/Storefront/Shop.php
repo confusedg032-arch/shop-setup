@@ -38,8 +38,20 @@ final class Shop
         if ($sections === []) {
             $html = $this->view->render('home-empty', ['shop_name' => $ctx['shop_name']]);
         } else {
+            $heroes = [];
             foreach ($sections as $section) {
+                if (($section['type'] ?? '') === 'hero') {
+                    $heroes[] = $section;
+                    continue;
+                }
+                if ($heroes !== []) {
+                    $html .= $this->heroBlock($heroes);
+                    $heroes = [];
+                }
                 $html .= $this->section($section, $ctx);
+            }
+            if ($heroes !== []) {
+                $html .= $this->heroBlock($heroes);
             }
             $html = '<div class="container page-shell home">' . $html . '</div>';
             $html .= $this->view->render('home-tail', []);
@@ -357,6 +369,7 @@ final class Shop
             'canonical' => '/cart',
             'robots' => 'noindex, nofollow',
             'no_store' => true,
+            'floats' => '',
         ], $content);
     }
 
@@ -420,6 +433,7 @@ final class Shop
             'canonical' => '/checkout',
             'robots' => 'noindex, nofollow',
             'no_store' => true,
+            'floats' => '',
         ], $content);
     }
 
@@ -634,6 +648,7 @@ final class Shop
             'sprite' => Html::sprite(),
             'header' => Html::header($ctx),
             'footer' => Html::footer($ctx),
+            'floats' => (string) ($meta['floats'] ?? Html::floats($ctx)),
             'flash' => Html::flash(),
             'content' => $content,
             'jsonld' => Html::jsonLd($jsonld),
@@ -725,13 +740,7 @@ final class Shop
         $type = (string) $section['type'];
         $d = (array) $section['data'];
         $html = match ($type) {
-            'hero' => $this->view->render('sections/hero', [
-                'headline' => (string) ($d['headline'] ?? ''),
-                'subtitle' => (string) ($d['subtitle'] ?? ''),
-                'button_label' => (string) ($d['button_label'] ?? ''),
-                'button_link' => (string) ($d['button_link'] ?? ''),
-                'image' => $d['image'] ?? null,
-            ]),
+            'hero' => $this->heroBlock([$section]),
             'featured_products' => $this->featuredSection($d),
             'category_grid' => $this->categorySection($d),
             'promo_banner' => $this->view->render('sections/promo', [
@@ -752,6 +761,41 @@ final class Shop
             default => '',
         };
         return $html;
+    }
+
+    /**
+     * Consecutive banner sections become one slider: the same markup serves a single banner
+     * (the controls hide themselves) or a set the owner can swipe, arrow through or pause.
+     * @param array<int,array{data?:array}> $sections
+     */
+    private function heroBlock(array $sections): string
+    {
+        $slides = [];
+        foreach ($sections as $section) {
+            $d = (array) ($section['data'] ?? []);
+            $slides[] = [
+                'headline' => (string) ($d['headline'] ?? ''),
+                'subtitle' => (string) ($d['subtitle'] ?? ''),
+                'button_label' => (string) ($d['button_label'] ?? ''),
+                'button_link' => (string) ($d['button_link'] ?? ''),
+                'image' => $d['image'] ?? null,
+            ];
+        }
+        return $this->view->render('sections/hero', [
+            'slides' => $slides,
+            'trust' => [
+                ['icon' => Html::icon('truck'), 'text' => Strings::get('service.delivery')],
+                ['icon' => Html::icon('wallet'), 'text' => Strings::get('service.cod')],
+                ['icon' => Html::icon('return'), 'text' => Strings::get('service.returns')],
+            ],
+            'prev_label' => Strings::get('banner.prev'),
+            'next_label' => Strings::get('banner.next'),
+            'pause_label' => Strings::get('banner.pause'),
+            'play_label' => Strings::get('banner.play'),
+            'icon_prev' => Html::icon('chev-l'),
+            'icon_next' => Html::icon('chev-r'),
+            'icon_pause' => Html::icon('pause'),
+        ]);
     }
 
     private function featuredSection(array $d): string

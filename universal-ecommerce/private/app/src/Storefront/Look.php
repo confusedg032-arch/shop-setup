@@ -266,7 +266,7 @@ final class Look
             'bg' => '--c-bg', 'surface' => '--c-surface', 'soft' => '--c-soft', 'band' => '--c-band', 'ink' => '--c-ink',
             'muted' => '--c-muted', 'line' => '--c-line', 'focus' => '--c-focus', 'price' => '--c-price',
             'nav' => '--c-nav', 'nav-ink' => '--c-nav-ink', 'footer-bg' => '--c-footer-bg', 'footer-ink' => '--c-footer-ink',
-            'slide' => '--c-slide', 'slide-ink' => '--c-slide-ink',
+            'slide' => '--c-slide', 'slide-ink' => '--c-slide-ink', 'util-bg' => '--c-util-bg', 'util-ink' => '--c-util-ink',
         ];
         $lines = [];
         foreach ($map as $key => $prop) {

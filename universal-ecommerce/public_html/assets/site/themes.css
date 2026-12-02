@@ -243,6 +243,105 @@
   --section-title: 1.35rem;
 }
 
+/* Shop formats. Each one is a reference storefront's band colour, carrying the
+   announcement strip and the nav bar, over white cards. The accent is darkened
+   from the reference until white text on it reaches the 4.5:1 minimum. */
+[data-palette="ruby"] {
+  --c-primary: #d81f26; --c-primary-ink: #ffffff;
+  --c-accent: #f0b6b8; --c-sale: #b3161c;
+  --c-bg: #f7f7f7; --c-surface: #ffffff;
+  --c-soft: #f2f2f2; --c-band: #ededed;
+  --c-ink: #141414; --c-muted: #6a6a6a; --c-line: #e6e6e6;
+  --c-focus: #d81f26; --c-price: #d81f26;
+  --c-nav: #d81f26; --c-nav-ink: #ffffff; --c-nav-active: #ffffff;
+  --c-util-bg: #d81f26; --c-util-ink: #ffffff;
+  --c-slide: #7a1013; --c-slide-b: #151414;
+  --c-footer-bg: #151414; --c-footer-ink: #f0f0f0;
+  --container: 1240px;
+  --section-title: 1.35rem;
+  --ribbon-radius: 2px;
+}
+
+[data-palette="garden"] {
+  --c-primary: #1e7f2a; --c-primary-ink: #ffffff;
+  --c-accent: #a9d8ae; --c-sale: #b3261e;
+  --c-bg: #f7faf7; --c-surface: #ffffff;
+  --c-soft: #f1f7f1; --c-band: #e8f2e8;
+  --c-ink: #17251a; --c-muted: #5f6f62; --c-line: #e2ebe2;
+  --c-focus: #1e7f2a; --c-price: #1e7f2a;
+  --c-nav: #1e7f2a; --c-nav-ink: #ffffff; --c-nav-active: #ffffff;
+  --c-util-bg: #1e7f2a; --c-util-ink: #ffffff;
+  --c-slide: #1e7f2a; --c-slide-b: #14251a;
+  --c-footer-bg: #14251a; --c-footer-ink: #eef6ef;
+  --container: 1240px;
+  --section-title: 1.4rem;
+  --ribbon-radius: 999px;
+}
+
+[data-palette="sky"] {
+  --c-primary: #0077b3; --c-primary-ink: #ffffff;
+  --c-accent: #7fd4ff; --c-sale: #c62828;
+  --c-bg: #f6fafd; --c-surface: #ffffff;
+  --c-soft: #eef6fb; --c-band: #e3f1fa;
+  --c-ink: #0f1c26; --c-muted: #5a6b78; --c-line: #e0eaf1;
+  --c-focus: #0077b3; --c-price: #0077b3;
+  --c-nav: #0077b3; --c-nav-ink: #ffffff; --c-nav-active: #ffffff;
+  --c-util-bg: #0077b3; --c-util-ink: #ffffff;
+  --c-slide: #0b5c86; --c-slide-b: #0f1c26;
+  --c-footer-bg: #0f1c26; --c-footer-ink: #eef6fb;
+  --container: 1260px;
+  --section-title: 1.45rem;
+  --ribbon-radius: 4px;
+}
+
+[data-palette="plum"] {
+  --c-primary: #794c9f; --c-primary-ink: #ffffff;
+  --c-accent: #c9b3e0; --c-sale: #b3261e;
+  --c-bg: #f8f7fa; --c-surface: #ffffff;
+  --c-soft: #f3f0f7; --c-band: #ece6f3;
+  --c-ink: #1d1626; --c-muted: #6b6278; --c-line: #e7e1ef;
+  --c-focus: #794c9f; --c-price: #794c9f;
+  --c-nav: #794c9f; --c-nav-ink: #ffffff; --c-nav-active: #ffffff;
+  --c-util-bg: #794c9f; --c-util-ink: #ffffff;
+  --c-slide: #553674; --c-slide-b: #151414;
+  --c-footer-bg: #151414; --c-footer-ink: #f0f0f0;
+  --container: 1240px;
+  --section-title: 1.35rem;
+  --ribbon-radius: 999px;
+}
+
+[data-palette="charcoal"] {
+  --c-primary: #333333; --c-primary-ink: #ffffff;
+  --c-accent: #bfbfbf; --c-sale: #c62828;
+  --c-bg: #f7f7f7; --c-surface: #ffffff;
+  --c-soft: #f3f3f3; --c-band: #ededed;
+  --c-ink: #171717; --c-muted: #666666; --c-line: #e5e5e5;
+  --c-focus: #333333; --c-price: #171717;
+  --c-nav: #333333; --c-nav-ink: #ffffff; --c-nav-active: #ffffff;
+  --c-util-bg: #333333; --c-util-ink: #ffffff;
+  --c-slide: #1f1f1f; --c-slide-b: #151414;
+  --c-footer-bg: #151414; --c-footer-ink: #f0f0f0;
+  --container: 1280px;
+  --section-title: 1.5rem;
+  --ribbon-radius: 999px;
+}
+
+[data-palette="ember"] {
+  --c-primary: #d14000; --c-primary-ink: #ffffff;
+  --c-accent: #ffb08a; --c-sale: #b3261e;
+  --c-bg: #f7f7f7; --c-surface: #ffffff;
+  --c-soft: #f4f2f1; --c-band: #edeae8;
+  --c-ink: #141414; --c-muted: #666666; --c-line: #e6e6e6;
+  --c-focus: #d14000; --c-price: #d14000;
+  --c-nav: #ffffff; --c-nav-ink: #141414;
+  --c-util-bg: #d14000; --c-util-ink: #ffffff;
+  --c-slide: #7a2600; --c-slide-b: #151414;
+  --c-footer-bg: #151414; --c-footer-ink: #f0f0f0;
+  --container: 1240px;
+  --section-title: 1.35rem;
+  --ribbon-radius: 2px;
+}
+
 /* ---------- Axis: type ---------- */
 
 [data-type="sans"] {

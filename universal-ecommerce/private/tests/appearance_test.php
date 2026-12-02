@@ -460,9 +460,9 @@ check('a json setting refuses text that is not JSON', FieldValidator::check($rea
 check('a json setting refuses more than 4096 characters', FieldValidator::check($real->field('storefront_axes'), '"' . str_repeat('a', 5000) . '"')[1] !== []);
 
 [$st, $p] = call(fn() => AppearanceController::storefrontShow([], $owner));
-check('storefront show: 11 axes, 11 palettes with swatches, 12 colour boxes, 6 presets and the current look', $st === 200
-    && count($p['data']['axes']) === 11 && count($p['data']['palettes']) === 11 && count($p['data']['tokens']) === 12
-    && count($p['data']['presets']) === 6 && isset($p['data']['current']['axes'], $p['data']['current']['tokens'], $p['data']['current']['contrast']['fails'], $p['data']['theme']['file_ready']));
+check('storefront show: 15 axes, 17 palettes with swatches, 12 colour boxes, 12 presets and the current look', $st === 200
+    && count($p['data']['axes']) === 15 && count($p['data']['palettes']) === 17 && count($p['data']['tokens']) === 12
+    && count($p['data']['presets']) === 12 && isset($p['data']['current']['axes'], $p['data']['current']['tokens'], $p['data']['current']['contrast']['fails'], $p['data']['theme']['file_ready']));
 check('every axis carries its label, help and options, so the admin never hardcodes the list', array_reduce($p['data']['axes'], fn($c, $a) => $c && $a['label'] !== '' && $a['help'] !== '' && count($a['options']) >= 2, true) && count($p['data']['palettes'][0]['swatches']) === 4);
 $storefrontRoutes = array_values(array_filter($mine, fn($r) => str_contains($r['pattern'], '/storefront')));
 check('the three storefront routes ask Guard for appearance.manage', count($storefrontRoutes) === 3 && array_reduce($storefrontRoutes, fn($c, $r) => $c && $r['permission'] === 'appearance.manage', true));
