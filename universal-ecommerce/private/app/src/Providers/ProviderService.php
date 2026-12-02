@@ -43,7 +43,7 @@ final class ProviderService
     /** A provider is chosen for this kind and this shop knows how to talk to it. */
     public function ready(string $kind): bool
     {
-        return $kind === 'courier' ? $this->courier() !== null : ($kind === 'sms' && $this->sms() !== null);
+        return $this->instance($kind) !== null;
     }
 
     public function book(array $order): ProviderResult
@@ -67,9 +67,9 @@ final class ProviderService
     /** What the test button calls. The result is saved like any other call, with the person who pressed it. */
     public function test(string $kind, ?int $userId = null): ProviderResult
     {
-        $p = $kind === 'courier' ? $this->courier() : ($kind === 'sms' ? $this->sms() : null);
+        $p = $this->instance($kind);
         if ($p === null) {
-            return ProviderResult::fail($this->notSetUp($kind === 'sms' ? 'sms' : 'courier'));
+            return ProviderResult::fail($this->notSetUp($kind));
         }
         return $this->attempt($p, 'test', static fn(): ProviderResult => $p->test(), $userId);
     }
@@ -115,6 +115,16 @@ final class ProviderService
         return (int) $st->fetchColumn();
     }
 
+    /** The chosen provider of one kind, or null when none is chosen or the shop cannot talk to it. */
+    private function instance(string $kind): CourierProvider|SmsProvider|null
+    {
+        return match ($kind) {
+            'courier' => $this->courier(),
+            'sms' => $this->sms(),
+            default => null,
+        };
+    }
+
     /** Run one call, then save it. Nothing a provider does may escape as an exception. */
     private function attempt(CourierProvider|SmsProvider $p, string $action, \Closure $call, ?int $userId = null): ProviderResult
     {
@@ -125,7 +135,8 @@ final class ProviderService
             Logger::error('Provider call failed unexpectedly', ['provider' => $p->name(), 'action' => $action, 'class' => get_class($e)]);
             $r = ProviderResult::fail('The provider answered with an unexpected error. Check the settings and try again.', true);
         }
-        $this->record($p instanceof CourierProvider ? 'courier' : 'sms', $p->name(), $action, $r, $p->secrets(), (int) round((microtime(true) - $started) * 1000), $userId);
+        // Secrets are only needed to clean a failed message, so a successful call never reads them.
+        $this->record($p instanceof CourierProvider ? 'courier' : 'sms', $p->name(), $action, $r, $r->ok ? [] : $p->secrets(), (int) round((microtime(true) - $started) * 1000), $userId);
         return $r;
     }
 

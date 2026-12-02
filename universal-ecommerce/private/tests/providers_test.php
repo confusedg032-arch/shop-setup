@@ -82,13 +82,13 @@ $ps = ProviderSettings::default();
 check('the test courier and gateway build from the registry', Registry::courierInstance('fake', $ps) instanceof FakeCourier && Registry::smsInstance('fake', $ps) instanceof FakeSms);
 check('an unknown name builds nothing', Registry::courierInstance('nope', $ps) === null && Registry::smsInstance('nope', $ps) === null);
 Wiring::register();
-Wiring::register(true);
+Wiring::register();
 Registry::courier('fake', static fn(ProviderSettings $s): CourierProvider => new FakeCourier($s));
 check('registering the same name again replaces it, it does not double up', Registry::courierNames() === ['fake']);
 check('a bad name is refused', throwsInvalid(fn() => Registry::courier('Bad Name', static fn() => null)) && throwsInvalid(fn() => Registry::sms('', static fn() => null)));
 Registry::reset();
 check('reset empties the registry', Registry::courierNames() === [] && Registry::smsNames() === []);
-Wiring::register(true);
+Wiring::register();
 
 // ============================================================ 3. settings group
 echo "\n3. Providers settings\n";

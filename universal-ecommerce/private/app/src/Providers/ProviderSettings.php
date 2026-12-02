@@ -36,11 +36,6 @@ final class ProviderSettings
         return trim($this->svc->raw('sms_provider'));
     }
 
-    public function senderId(): string
-    {
-        return trim($this->svc->raw('sms_sender_id'));
-    }
-
     /** One saved value. A secret is decrypted here and nowhere else. */
     public function get(string $key): string
     {
