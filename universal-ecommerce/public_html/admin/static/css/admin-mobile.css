@@ -1,49 +1,35 @@
-/* Small-screen fixes for the admin. Loaded after the built stylesheet, so these
-   rules win without rebuilding it. Emotion writes the component styles into the
-   page after this file, so the selectors carry an html body prefix and
-   !important: they must beat styles that arrive later in the document. */
+/* Small-screen fixes for the built admin. Loaded after its stylesheet, and
+   emotion adds the component styles later with heavier selectors, so these
+   rules carry an html body prefix and !important. */
 
-/* Tab strips. The strip used to shrink every tab to the width of one letter, so
-   labels stacked on top of each other ("Cash on delivery and bKash" read as one
-   block and the Appearance tabs ran into one another). Give each label its own
-   line and let the strip scroll sideways instead. */
-.MuiTabs-root { min-height: 48px !important; }
-html body .MuiTabs-scroller { overflow-x: auto !important; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-html body .MuiTabs-scroller::-webkit-scrollbar { display: none; }
-html body .MuiTabs-flexContainer { gap: 2px; }
+/* MUI shrank every tab to one letter wide, stacking the labels on top of each
+   other. Let the label decide the width instead. */
 html body .MuiTab-root {
   flex: 0 0 auto !important;
   min-width: max-content !important;
-  max-width: none !important;
   white-space: nowrap !important;
-  font-size: 0.9375rem !important;
-  line-height: 1.3 !important;
-  padding: 0 14px !important;
   min-height: 48px !important;
+  padding: 0 14px !important;
+  font-size: 0.9375rem !important;
 }
-html body .MuiTabScrollButton-root { display: none !important; }
 
 @media (max-width: 600px) {
-  /* On a phone every tab stays visible: they wrap onto extra rows instead of
-     hiding off the right edge, and the moving underline is dropped because the
-     selected tab is already filled. */
-  html body .MuiTabs-scroller { overflow: visible !important; }
+  /* Every tab stays visible: the strip wraps into chips and drops the moving
+     underline, since the selected tab is already filled. */
   html body .MuiTabs-flexContainer { flex-wrap: wrap; gap: 6px; }
+  html body .MuiTabs-scroller { overflow: visible !important; }
   html body .MuiTabs-indicator { display: none !important; }
-  html body .MuiTab-root { border-radius: 8px; background: #eef1f5; }
-  html body .MuiTab-root.Mui-selected { background: #ffffff; }
+  html body .MuiTabScrollButton-root { display: none !important; }
+  html body .MuiTab-root { border-radius: 8px !important; background: #eef1f5 !important; }
+  html body .MuiTab-root.Mui-selected { background: #ffffff !important; }
 
-  /* Header. It repeated the breadcrumb and the page name above the heading the
-     page already prints. Keep the account actions and the menu button. */
-  .MuiAppBar-root .MuiToolbar-root > .MuiBox-root:first-child { display: none !important; }
-  .MuiAppBar-root .MuiToolbar-root { min-height: 56px !important; padding-block: 6px !important; }
+  /* The header repeated the breadcrumb and page name above the page heading. */
+  html body .MuiAppBar-root .MuiToolbar-root > .MuiBox-root:first-child { display: none !important; }
 
-  /* Form fields. Labels and help text stop running together, every input and
-     button stays finger-sized, and the save bar cannot cover the last field. */
-  html body .MuiInputBase-root { min-height: 48px; }
+  /* Finger-sized fields, readable labels and help text, room for the save bar. */
+  html body .MuiInputBase-root { min-height: 48px !important; }
   html body .MuiInputLabel-root { font-size: 0.875rem !important; }
   html body .MuiFormHelperText-root { font-size: 0.8125rem !important; line-height: 1.45 !important; margin-top: 6px !important; }
-  .MuiFormControl-root { margin-top: 2px; }
-  html body .MuiButton-sizeSmall { min-height: 40px; }
-  form { padding-bottom: 88px; }
+  html body .MuiButton-sizeSmall { min-height: 40px !important; }
+  html body form { padding-bottom: 88px !important; }
 }
