@@ -13,9 +13,9 @@ html body .MuiTab-root {
   font-size: 0.9375rem !important;
 }
 
+/* Every tab stays visible: the strip wraps into chips and drops the moving
+   underline, since the selected tab is already filled. */
 @media (max-width: 600px) {
-  /* Every tab stays visible: the strip wraps into chips and drops the moving
-     underline, since the selected tab is already filled. */
   html body .MuiTabs-flexContainer { flex-wrap: wrap; gap: 6px; }
   html body .MuiTabs-scroller { overflow: visible !important; }
   html body .MuiTabs-indicator { display: none !important; }
@@ -33,3 +33,6 @@ html body .MuiTab-root {
   html body .MuiButton-sizeSmall { min-height: 40px !important; }
   html body form { padding-bottom: 88px !important; }
 }
+
+/* COD tab name moved into the admin text table; hardcoded COD help card deleted
+   (group/field help already explain it; only "It is on by default" copy lost) */
